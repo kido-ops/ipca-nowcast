@@ -1,0 +1,134 @@
+"""Run the backtest and the live nowcast; write site/data.json."""
+
+from __future__ import annotations
+
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+
+import numpy as np
+
+from . import evaluate as ev
+from .dataset import GROUP_KEYS, build, cutoff, label, shift
+from .model import backtest, nowcast
+from .sources import GROUP_LABELS
+
+OUT = Path(__file__).resolve().parent.parent / "site" / "data.json"
+START = (2016, 1)
+ABLATION = [
+    ("History only", ["history"]),
+    ("+ IPCA-15", ["history", "ipca15"]),
+    ("+ IPC-M", ["history", "ipca15", "ipcm"]),
+    ("+ FX, Brent, tariff flags", None),
+]
+
+
+def r4(x):
+    return None if x is None or (isinstance(x, float) and np.isnan(x)) else round(float(x), 4)
+
+
+def run() -> dict:
+    p = build()
+    rows = backtest(p, START)
+    a = np.array([r["actual"] for r in rows])
+    fc = {
+        "Model": np.array([r["model_ridge"] for r in rows]),
+        "Focus (median)": np.array([r["focus"] for r in rows]),
+        "Focus Top 5": np.array([r["focus_top5"] for r in rows]),
+        "IPCA-15 as-is": np.array([r["ipca15"] for r in rows]),
+    }
+    table = [{"name": k, **{m: r4(v) for m, v in ev.metrics(f, a).items()}} for k, f in fc.items()]
+
+    e_model, e_focus = fc["Model"] - a, fc["Focus (median)"] - a
+    tests = {
+        "dm_model_vs_focus": ev.diebold_mariano(e_model, e_focus),
+        "dm_top5_vs_focus": ev.diebold_mariano(fc["Focus Top 5"] - a, e_focus),
+        "enc_model_into_focus": ev.encompassing(a, fc["Focus (median)"], fc["Model"]),
+        "enc_focus_into_model": ev.encompassing(a, fc["Model"], fc["Focus (median)"]),
+        "model_wins": float(np.mean(np.abs(e_model) < np.abs(e_focus))),
+    }
+
+    # Where the error comes from: weighted group contribution to headline MAE.
+    groups = []
+    for g in GROUP_KEYS:
+        ce = np.array([r["groups"][g]["w"] * (r["groups"][g]["pred"] - r["groups"][g]["actual"]) / 100 for r in rows])
+        groups.append(
+            {
+                "key": g,
+                "label": GROUP_LABELS[g],
+                "weight": r4(rows[-1]["groups"][g]["w"]),
+                "contrib_mae": r4(np.mean(np.abs(ce))),
+            }
+        )
+
+    ablation = []
+    for name, use in ABLATION:
+        br = rows if use is None else backtest(p, START, use)
+        ablation.append({"name": name, "mae": r4(np.mean(np.abs(np.array([r["model_ridge"] for r in br]) - a)))})
+
+    # Live nowcast for the first month without a published IPCA.
+    target = shift(p.months[-1], 1)
+    live = nowcast(p, target)
+    half = ev.conformal_interval(e_model[-60:], 0.8)
+    fl = p.focus_latest["all"].get(target)
+    nxt = None
+    if live:
+        nxt = {
+            "month": label(target),
+            "cutoff": cutoff(target).isoformat(),
+            "model": r4(live["headline"]["ridge"]),
+            "band80": [r4(live["headline"]["ridge"] - half), r4(live["headline"]["ridge"] + half)],
+            "focus": r4(p.focus["all"].get(target)),
+            "focus_latest": {"date": fl[0].isoformat(), "median": r4(fl[1])} if fl else None,
+            "focus_top5": r4(p.focus["top5"].get(target)),
+            "ipca15": r4(p.ipca15["headline"].get(target)),
+            "ipcm": r4(p.ipcm.get(target)),
+            "groups": [
+                {
+                    "key": g,
+                    "label": GROUP_LABELS[g],
+                    "weight": r4(live["weights"][g]),
+                    "pred": r4(live["groups"][g]["ridge"]),
+                    "ipca15": r4(p.ipca15[g].get(target)),
+                    "contrib": r4(live["weights"][g] * live["groups"][g]["ridge"] / 100),
+                }
+                for g in GROUP_KEYS
+            ],
+        }
+
+    history = [
+        {
+            "month": label(r["month"]),
+            "actual": r4(r["actual"]),
+            "model": r4(r["model_ridge"]),
+            "focus": r4(r["focus"]),
+            "top5": r4(r["focus_top5"]),
+            "ipca15": r4(r["ipca15"]),
+        }
+        for r in rows
+    ]
+
+    data = {
+        "generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
+        "last_ipca": label(p.months[-1]),
+        "window": [label(rows[0]["month"]), label(rows[-1]["month"])],
+        "n": len(rows),
+        "table": table,
+        "tests": {k: ({kk: r4(vv) for kk, vv in v.items()} if isinstance(v, dict) else r4(v)) for k, v in tests.items()},
+        "groups": groups,
+        "ablation": ablation,
+        "next": nxt,
+        "history": history,
+    }
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(data, ensure_ascii=False, indent=1))
+    return data
+
+
+if __name__ == "__main__":
+    d = run()
+    for t in d["table"]:
+        print(f"  {t['name']:<16} MAE {t['mae']:.3f}  RMSE {t['rmse']:.3f}  bias {t['bias']:+.3f}  within 10bp {t['hit_10bp']:.0%}")
+    print("  tests", json.dumps(d["tests"]))
+    print("  ablation", [(x["name"], x["mae"]) for x in d["ablation"]])
+    print("  next", {k: v for k, v in (d["next"] or {}).items() if k != "groups"})

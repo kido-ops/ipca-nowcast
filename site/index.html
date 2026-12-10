@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IPCA Nowcast</title>
+<meta name="description" content="Can public, keyless data beat the Focus consensus at nowcasting Brazil's monthly inflation? A live, honest scoreboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header class="top">
+  <span class="brand">IPCA·NOWCAST</span>
+  <nav><a href="#live">Live</a><a href="#score">Scoreboard</a><a href="#why">Why</a><a href="#method">Method</a><a href="https://github.com/kido-ops/ipca-nowcast">GitHub</a></nav>
+</header>
+
+<main>
+<section class="hero">
+  <p class="kicker">Brazil · consumer prices · forecasting</p>
+  <h1>Can public data beat the economists at guessing Brazil's inflation?</h1>
+  <p class="lede">Every month, about 100 bank economists tell the Banco Central what they expect the IPCA to print. This project builds a model from keyless public data only, freezes both forecasts on the same date, and keeps score. <strong>Short answer: no.</strong> The consensus wins, and the interesting part is <em>why</em>.</p>
+  <div class="stats" id="stats"></div>
+</section>
+
+<section id="live">
+  <h2><span>01</span>Next release</h2>
+  <div class="live" id="live-card"></div>
+  <div class="split">
+    <figure class="fig"><figcaption>Model nowcast by group <span>contribution to headline, p.p.</span></figcaption><div id="live-groups"></div></figure>
+    <div class="note" id="live-note"></div>
+  </div>
+</section>
+
+<section id="score">
+  <h2><span>02</span>Scoreboard</h2>
+  <p class="prose" id="score-text"></p>
+  <div class="tablewrap"><table id="score-table"></table></div>
+  <figure class="fig wide"><figcaption>Monthly IPCA: actual vs forecasts <span>% m/m</span></figcaption><div class="legend" id="leg1"></div><div id="ch-history"></div></figure>
+  <figure class="fig wide"><figcaption>Absolute error, 12-month rolling mean <span>p.p.</span></figcaption><div class="legend" id="leg2"></div><div id="ch-error"></div></figure>
+</section>
+
+<section id="why">
+  <h2><span>03</span>Why the consensus wins</h2>
+  <div class="split">
+    <figure class="fig"><figcaption>Information ladder <span>model MAE as data is added, p.p.</span></figcaption><div id="ch-ablation"></div></figure>
+    <figure class="fig"><figcaption>Where the model misses <span>group share of headline MAE, p.p.</span></figcaption><div id="ch-groups"></div></figure>
+  </div>
+  <ol class="find" id="findings"></ol>
+</section>
+
+<section id="method">
+  <h2><span>04</span>Method</h2>
+  <div class="timeline">
+    <div><b>~day 25 of m</b>IPCA-15 for m is published (prices from mid m−1 to mid m)</div>
+    <div><b>~day 29 of m</b>IGP-M and its consumer index IPC-M close</div>
+    <div class="cut"><b>day 5 of m+1</b>Cutoff. Model and Focus median both frozen here</div>
+    <div><b>~day 10 of m+1</b>IBGE publishes IPCA for m. Score.</div>
+  </div>
+  <div class="cols">
+    <div>
+      <h3>Model</h3>
+      <p>One ridge regression per IPCA group (food, housing, transport and six more), refit every month on an expanding window that only contains what was public at the cutoff. Group nowcasts are aggregated with IBGE's own weights, rolled forward from the previous month exactly as IBGE does. The 80% band is split-conformal: the 80th percentile of the last 60 out-of-sample errors.</p>
+      <h3>Tests</h3>
+      <p>Diebold-Mariano for equal accuracy and a Fair-Shiller encompassing regression, both with Newey-West standard errors. The test suite also checks there is no look-ahead: corrupting month m's IPCA must not move any feature for month m.</p>
+    </div>
+    <div>
+      <h3>Sources (all keyless)</h3>
+      <ul class="src">
+        <li><b>IBGE SIDRA</b>: IPCA and IPCA-15 by group, with weights</li>
+        <li><b>Banco Central, Olinda</b>: Focus survey, daily median and Top 5</li>
+        <li><b>Banco Central, SGS</b>: USD/BRL, FGV IPC-M</li>
+        <li><b>FRED</b>: Brent crude</li>
+        <li><b>ANEEL</b>: electricity tariff flags</li>
+      </ul>
+      <h3>What it can't see</h3>
+      <p>Pump prices. ANP's weekly survey files refuse automated downloads, so fuel enters only through Brent in reais. That is the single biggest gap (see transport above). Economists also hear Petrobras price announcements the day they happen.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><span id="gen"></span> · Updated automatically after every IPCA release · <a href="https://github.com/kido-ops/ipca-nowcast">source</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6.16/dist/plot.umd.min.js"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

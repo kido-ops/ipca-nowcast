@@ -1,0 +1,45 @@
+name: update
+
+# IPCA comes out around the 10th, the IPCA-15 around the 25th and the Focus
+# survey every Monday, so a daily run keeps the scoreboard current.
+on:
+  schedule:
+    - cron: "30 15 * * *"   # 12:30 in Brasília, after IBGE's 9:00 releases
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["nowcast/**", "tests/**", "pyproject.toml", "uv.lock"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  nowcast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --locked
+      - name: Fetch public data
+        run: uv run python -c "from nowcast import sources; sources.fetch_all()"
+      - name: Test
+        run: uv run pytest -q
+      - name: Backtest and nowcast
+        run: uv run python -m nowcast.report
+      - name: Commit if the numbers changed
+        run: |
+          # data.json carries a timestamp; only commit when something else moved.
+          if git diff --quiet -I '"generated"' -- site/data.json; then
+            echo "No change."; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/data.json
+          git commit -m "data: refresh nowcast ($(jq -r .last_ipca site/data.json) published, next $(jq -r .next.month site/data.json))"
+          git push
