@@ -16,6 +16,18 @@ from .sources import GROUP_LABELS
 
 OUT = Path(__file__).resolve().parent.parent / "site" / "data.json"
 START = (2016, 1)
+# Experiments that did not beat the shipped model (ridge per group, MAE 0.124).
+# Measured once on Jan 2016 to Oct 2026; not recomputed on every run.
+TRIED = [
+    {"idea": "Gradient boosting per group instead of ridge", "mae": "0.189",
+     "verdict": "Worse. About 100 training months is too few for trees."},
+    {"idea": "Item-level IPCA-15 (gasoline, fuels, airfare, bus, electricity, LPG, food items, health plans) as extra features in each group", "mae": "0.130",
+     "verdict": "Transport improves, the rest overfits. No net gain."},
+    {"idea": "Structural bottom-up: one model per volatile item plus the group remainder, recombined with IBGE item weights", "mae": "0.127",
+     "verdict": "RMSE 0.165 vs 0.171, MAE slightly worse. Not worth the complexity."},
+    {"idea": "Start from Focus and predict its error with public data (ridge, Huber)", "mae": "0.082",
+     "verdict": "Focus alone: 0.081. The consensus already absorbs this information."},
+]
 ABLATION = [
     ("History only", ["history"]),
     ("+ IPCA-15", ["history", "ipca15"]),
@@ -47,6 +59,36 @@ def run() -> dict:
         "enc_model_into_focus": ev.encompassing(a, fc["Focus (median)"], fc["Model"]),
         "enc_focus_into_model": ev.encompassing(a, fc["Model"], fc["Focus (median)"]),
         "model_wins": float(np.mean(np.abs(e_model) < np.abs(e_focus))),
+    }
+
+    # Uncertainty: does the 80% band cover the outcome 80% of the time?
+    z80 = 1.2816
+    hw_model = ev.rolling_conformal(e_model)
+    hw_focus = ev.rolling_conformal(e_focus)
+    sd = np.array([p.focus_sd["all"].get(r["month"], np.nan) for r in rows])
+    # Spread-scaled conformal: calibrate the multiplier on past |error| / spread.
+    k_spread = ev.rolling_conformal(e_focus / np.where(np.isnan(sd), np.nan, sd))
+    ok = ~np.isnan(hw_model) & ~np.isnan(sd) & ~np.isnan(k_spread)
+    bands = []
+    for name, lo, hi in (
+        ("Model, conformal", fc["Model"] - hw_model, fc["Model"] + hw_model),
+        ("Focus, conformal", fc["Focus (median)"] - hw_focus, fc["Focus (median)"] + hw_focus),
+        ("Focus, ±1.28 × forecaster spread", fc["Focus (median)"] - z80 * sd, fc["Focus (median)"] + z80 * sd),
+        ("Focus, spread × calibrated k", fc["Focus (median)"] - k_spread * sd, fc["Focus (median)"] + k_spread * sd),
+    ):
+        lo, hi, y = lo[ok], hi[ok], a[ok]
+        bands.append(
+            {
+                "name": name,
+                "coverage": r4(np.mean((y >= lo) & (y <= hi))),
+                "width": r4(np.mean(hi - lo)),
+                "score": r4(ev.interval_score(lo, hi, y)),
+            }
+        )
+    disagreement = {
+        "corr_spread_abs_error": r4(np.corrcoef(sd[ok], np.abs(e_focus[ok]))[0, 1]),
+        "n": int(ok.sum()),
+        "from": label(rows[int(np.argmax(ok))]["month"]),
     }
 
     # Where the error comes from: weighted group contribution to headline MAE.
@@ -122,6 +164,9 @@ def run() -> dict:
         "tests": {k: ({kk: r4(vv) for kk, vv in v.items()} if isinstance(v, dict) else r4(v)) for k, v in tests.items()},
         "groups": groups,
         "ablation": ablation,
+        "bands": bands,
+        "tried": TRIED,
+        "disagreement": disagreement,
         "next": nxt,
         "history": history,
     }
@@ -135,5 +180,6 @@ if __name__ == "__main__":
     for t in d["table"]:
         print(f"  {t['name']:<16} MAE {t['mae']:.3f}  RMSE {t['rmse']:.3f}  bias {t['bias']:+.3f}  within 10bp {t['hit_10bp']:.0%}")
     print("  tests", json.dumps(d["tests"]))
+    print("  bands", d["bands"], d["disagreement"])
     print("  ablation", [(x["name"], x["mae"]) for x in d["ablation"]])
     print("  next", {k: v for k, v in (d["next"] or {}).items() if k != "groups"})

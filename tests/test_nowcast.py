@@ -52,7 +52,7 @@ def test_features_do_not_see_the_target(panel):
 def test_focus_benchmark_is_taken_before_cutoff():
     f = load("focus.json")["all"]
     by = defaultdict(list)
-    for d, ref, med in f:
+    for d, ref, med, *_ in f:
         by[ym(ref)].append((date.fromisoformat(d), med))
     p = build()
     for m in p.months[-24:]:

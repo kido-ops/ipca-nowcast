@@ -62,6 +62,7 @@ class Panel:
     weight: dict  # group -> {month: weight, sums to 100 over groups}
     ipca15: dict
     focus: dict  # 'all' | 'top5' -> {month: median at cutoff}
+    focus_sd: dict  # 'all' | 'top5' -> {month: std across forecasters at cutoff}
     focus_latest: dict  # 'all' | 'top5' -> {month: (survey date, median)} latest available
     fx: dict  # month -> mean USD/BRL
     brent_brl: dict  # month -> mean Brent in BRL
@@ -91,20 +92,22 @@ def _monthly_mean(rows, date_fmt: str) -> dict:
     return acc
 
 
-def _focus(rows) -> tuple[dict, dict]:
-    """Median for reference month m on the last survey date <= cutoff(m)."""
+def _focus(rows) -> tuple[dict, dict, dict]:
+    """Median (and cross-forecaster std) for month m on the last survey <= cutoff(m)."""
     by_ref = defaultdict(list)
-    for d, ref, med in rows:
-        by_ref[ym(ref)].append((date.fromisoformat(d), med))
-    at_cutoff, latest = {}, {}
+    for d, ref, med, *rest in rows:
+        by_ref[ym(ref)].append((date.fromisoformat(d), med, rest[0] if rest else None))
+    at_cutoff, sd, latest = {}, {}, {}
     for m, obs in by_ref.items():
         obs.sort()
         c = cutoff(m)
         prior = [o for o in obs if o[0] <= c]
         if prior:
             at_cutoff[m] = prior[-1][1]
-        latest[m] = obs[-1]
-    return at_cutoff, latest
+            if prior[-1][2] is not None:
+                sd[m] = prior[-1][2]
+        latest[m] = obs[-1][:2]
+    return at_cutoff, sd, latest
 
 
 def build() -> Panel:
@@ -130,10 +133,10 @@ def build() -> Panel:
         last = months[-1]
         weight[g][nxt] = w_sidra[g][last] * (1 + ipca[g][last] / 100) / (1 + ipca["headline"][last] / 100)
 
-    focus, focus_latest = {}, {}
+    focus, focus_sd, focus_latest = {}, {}, {}
     f = load("focus.json")
     for key in ("all", "top5"):
-        focus[key], focus_latest[key] = _focus(f[key])
+        focus[key], focus_sd[key], focus_latest[key] = _focus(f[key])
 
     fx_days = _monthly_mean(load("usdbrl.json"), "dmy")
     fx = {m: float(np.mean([v for _, v in obs])) for m, obs in fx_days.items()}
@@ -157,6 +160,7 @@ def build() -> Panel:
         weight=weight,
         ipca15=ipca15,
         focus=focus,
+        focus_sd=focus_sd,
         focus_latest=focus_latest,
         fx=fx,
         brent_brl=brent_brl,

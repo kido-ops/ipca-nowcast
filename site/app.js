@@ -128,6 +128,27 @@ function render(d) {
     <li><b>Fuel is the blind spot.</b> Transport, mostly gasoline, is the largest source of error. Big misses line up with Petrobras repricings and the 2022 fuel-tax cut: news economists hear the same day, and public data shows only weeks later.</li>
     <li><b>Ranking matters less than you'd think.</b> The Top 5 forecasters are not significantly better than the full median (DM p = ${t.dm_top5_vs_focus.p.toFixed(2)}). The consensus is hard to beat because it pools everyone's private calls.</li>`;
 
+  // Live record
+  const L = d.live_log || [];
+  $('live-table').innerHTML = `<thead><tr><th>Month</th><th>Frozen</th><th>Model</th><th>80% band</th><th>Focus</th><th>Actual</th><th>Closer</th></tr></thead><tbody>` +
+    L.slice().reverse().map(e => {
+      const done = e.actual != null;
+      const win = done ? (Math.abs(e.model - e.actual) < Math.abs(e.focus - e.actual) ? 'Model' : Math.abs(e.model - e.actual) > Math.abs(e.focus - e.actual) ? 'Focus' : 'Tie') : '';
+      return `<tr><td>${mlabel(e.month)}</td><td>${e.frozen_at.slice(0, 10)} · v${e.model_version}</td><td>${pp(e.model)}</td><td>${pp(e.band80[0])} to ${pp(e.band80[1])}</td><td>${pp(e.focus)}</td>` +
+        `<td class="${done ? '' : 'pending'}">${done ? pp(e.actual) : 'awaiting IBGE'}</td><td>${win}</td></tr>`;
+    }).join('') + '</tbody>';
+
+  // Uncertainty
+  const B = d.bands, dg = d.disagreement;
+  $('band-text').innerHTML = `A band is useful only if it covers the outcome as often as it claims. Bands are rebuilt each month from past errors only. The model's conformal band is honest (${pct(B[0].coverage)} coverage) but wide. Focus economists' disagreement carries real information: the spread across forecasters correlates ${dg.corr_spread_abs_error.toFixed(2)} with the size of the consensus miss. Read naively as a normal band, though, it is overconfident. The interval score rewards narrow bands and penalises misses; lower is better.`;
+  const bestScore = Math.min(...B.map(b => b.score));
+  $('band-table').innerHTML = `<thead><tr><th>Band</th><th>Coverage (target 80%)</th><th>Mean width</th><th>Interval score</th></tr></thead><tbody>` +
+    B.map(b => `<tr><td>${b.name}</td><td>${pct(b.coverage)}</td><td>${b.width.toFixed(3)}</td><td class="${b.score === bestScore ? 'best' : ''}">${b.score.toFixed(3)}</td></tr>`).join('') + `</tbody>`;
+
+  // Negative results
+  $('tried-table').innerHTML = `<thead><tr><th>Idea</th><th>MAE</th><th>Verdict</th></tr></thead><tbody>` +
+    (d.tried || []).map(t => `<tr><td class="l">${t.idea}</td><td>${t.mae}</td><td class="l">${t.verdict}</td></tr>`).join('') + `</tbody>`;
+
   $('gen').textContent = `Data as of ${d.generated.replace('T', ' ').replace('Z', ' UTC')}`;
 }
 

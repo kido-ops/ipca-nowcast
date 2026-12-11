@@ -12,7 +12,7 @@
 <body>
 <header class="top">
   <span class="brand">IPCA·NOWCAST</span>
-  <nav><a href="#live">Live</a><a href="#score">Scoreboard</a><a href="#why">Why</a><a href="#method">Method</a><a href="https://github.com/kido-ops/ipca-nowcast">GitHub</a></nav>
+  <nav><a href="#live">Live</a><a href="#score">Scoreboard</a><a href="#why">Why</a><a href="#tried">Tried</a><a href="#method">Method</a><a href="https://github.com/kido-ops/ipca-nowcast">GitHub</a></nav>
 </header>
 
 <main>
@@ -30,6 +30,8 @@
     <figure class="fig"><figcaption>Model nowcast by group <span>contribution to headline, p.p.</span></figcaption><div id="live-groups"></div></figure>
     <div class="note" id="live-note"></div>
   </div>
+  <h3 class="sub">Live record <span>frozen after each cutoff, never edited; git history is the audit trail</span></h3>
+  <div class="tablewrap"><table id="live-table"></table></div>
 </section>
 
 <section id="score">
@@ -38,6 +40,9 @@
   <div class="tablewrap"><table id="score-table"></table></div>
   <figure class="fig wide"><figcaption>Monthly IPCA: actual vs forecasts <span>% m/m</span></figcaption><div class="legend" id="leg1"></div><div id="ch-history"></div></figure>
   <figure class="fig wide"><figcaption>Absolute error, 12-month rolling mean <span>p.p.</span></figcaption><div class="legend" id="leg2"></div><div id="ch-error"></div></figure>
+  <h3 class="sub">Uncertainty <span>80% bands, out of sample</span></h3>
+  <p class="prose" id="band-text"></p>
+  <div class="tablewrap"><table id="band-table"></table></div>
 </section>
 
 <section id="why">
@@ -49,8 +54,14 @@
   <ol class="find" id="findings"></ol>
 </section>
 
+<section id="tried">
+  <h2><span>04</span>What didn't help</h2>
+  <p class="prose">Negative results, kept so nobody has to run them again. Each was scored on the same out-of-sample months.</p>
+  <div class="tablewrap"><table id="tried-table"></table></div>
+</section>
+
 <section id="method">
-  <h2><span>04</span>Method</h2>
+  <h2><span>05</span>Method</h2>
   <div class="timeline">
     <div><b>~day 25 of m</b>IPCA-15 for m is published (prices from mid m−1 to mid m)</div>
     <div><b>~day 29 of m</b>IGP-M and its consumer index IPC-M close</div>

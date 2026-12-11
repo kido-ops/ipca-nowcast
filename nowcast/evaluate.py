@@ -81,3 +81,16 @@ def conformal_interval(residuals: np.ndarray, level: float = 0.8) -> float:
     n = len(r)
     k = min(n - 1, int(math.ceil((n + 1) * level)) - 1)
     return float(r[k])
+
+
+def interval_score(lo: np.ndarray, hi: np.ndarray, y: np.ndarray, alpha: float = 0.2) -> float:
+    """Gneiting-Raftery interval score: width plus 2/alpha times any miss. Lower is better."""
+    return float(np.mean((hi - lo) + 2 / alpha * (lo - y) * (y < lo) + 2 / alpha * (y - hi) * (y > hi)))
+
+
+def rolling_conformal(errors: np.ndarray, window: int = 60, min_obs: int = 24, level: float = 0.8) -> np.ndarray:
+    """Half-width for each period from the previous `window` errors only (NaN until min_obs)."""
+    out = np.full(len(errors), np.nan)
+    for i in range(min_obs, len(errors)):
+        out[i] = conformal_interval(errors[max(0, i - window) : i], level)
+    return out

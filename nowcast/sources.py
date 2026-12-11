@@ -107,7 +107,7 @@ def fetch_focus() -> None:
         while True:
             params = {
                 "$filter": f"Indicador eq 'IPCA'{extra}",
-                "$select": "Data,DataReferencia,Mediana",
+                "$select": "Data,DataReferencia,Mediana,DesvioPadrao",
                 "$orderby": "Data",
                 "$top": page,
                 "$skip": skip,
@@ -116,7 +116,7 @@ def fetch_focus() -> None:
             # Olinda rejects '+' for spaces, so encode them as %20.
             query = "&".join(f"{k}={quote(str(v), safe=SAFE)}" for k, v in params.items())
             chunk = _get(f"{base}{entity}?{query}").json()["value"]
-            rows += [[r["Data"], r["DataReferencia"], r["Mediana"]] for r in chunk]
+            rows += [[r["Data"], r["DataReferencia"], r["Mediana"], r["DesvioPadrao"]] for r in chunk]
             if len(chunk) < page:
                 break
             skip += page

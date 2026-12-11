@@ -16,7 +16,7 @@
    "actual": null
   }
  ],
- "generated": "2026-12-11T01:36Z",
+ "generated": "2026-12-11T01:40Z",
  "last_ipca": "2026-10",
  "window": [
   "2016-01",
@@ -150,6 +150,59 @@
    "mae": 0.1243
   }
  ],
+ "bands": [
+  {
+   "name": "Model, conformal",
+   "coverage": 0.8019,
+   "width": 0.413,
+   "score": 0.6202
+  },
+  {
+   "name": "Focus, conformal",
+   "coverage": 0.8208,
+   "width": 0.2551,
+   "score": 0.3836
+  },
+  {
+   "name": "Focus, ±1.28 × forecaster spread",
+   "coverage": 0.7264,
+   "width": 0.2353,
+   "score": 0.3612
+  },
+  {
+   "name": "Focus, spread × calibrated k",
+   "coverage": 0.8585,
+   "width": 0.302,
+   "score": 0.3686
+  }
+ ],
+ "tried": [
+  {
+   "idea": "Gradient boosting per group instead of ridge",
+   "mae": "0.189",
+   "verdict": "Worse. About 100 training months is too few for trees."
+  },
+  {
+   "idea": "Item-level IPCA-15 (gasoline, fuels, airfare, bus, electricity, LPG, food items, health plans) as extra features in each group",
+   "mae": "0.130",
+   "verdict": "Transport improves, the rest overfits. No net gain."
+  },
+  {
+   "idea": "Structural bottom-up: one model per volatile item plus the group remainder, recombined with IBGE item weights",
+   "mae": "0.127",
+   "verdict": "RMSE 0.165 vs 0.171, MAE slightly worse. Not worth the complexity."
+  },
+  {
+   "idea": "Start from Focus and predict its error with public data (ridge, Huber)",
+   "mae": "0.082",
+   "verdict": "Focus alone: 0.081. The consensus already absorbs this information."
+  }
+ ],
+ "disagreement": {
+  "corr_spread_abs_error": 0.3759,
+  "n": 106,
+  "from": "2018-01"
+ },
  "next": {
   "month": "2026-11",
   "cutoff": "2026-12-05",
