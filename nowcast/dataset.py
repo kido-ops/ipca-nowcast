@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, timedelta
 
 import numpy as np
 
@@ -46,9 +46,22 @@ def shift(m: tuple[int, int], k: int) -> tuple[int, int]:
     return n // 12, n % 12 + 1
 
 
+def _releases() -> dict:
+    try:
+        return {ym(m): date.fromisoformat(d) for m, d in load("calendar.json")}
+    except FileNotFoundError:
+        return {}
+
+
+RELEASES = _releases()  # IPCA release date by reference month, 2017 onward
+
+
 def cutoff(m: tuple[int, int]) -> date:
+    """Day 5 of m+1, or the day before IBGE's release if that comes first (Oct 2018)."""
     y, mo = shift(m, 1)
-    return date(y, mo, CUTOFF_DAY)
+    day5 = date(y, mo, CUTOFF_DAY)
+    rel = RELEASES.get(m)
+    return min(day5, rel - timedelta(days=1)) if rel else day5
 
 
 def label(m: tuple[int, int]) -> str:
@@ -68,6 +81,7 @@ class Panel:
     brent_brl: dict  # month -> mean Brent in BRL
     flag: dict  # month -> extra R$/MWh
     ipcm: dict = field(default_factory=dict)  # month -> IPC-M % change
+    pump: dict = field(default_factory=dict)  # product -> {month: % change in ANP pump price}
     daily_fx: list = field(default_factory=list)
 
 
@@ -108,6 +122,34 @@ def _focus(rows) -> tuple[dict, dict, dict]:
                 sd[m] = prior[-1][2]
         latest[m] = obs[-1][:2]
     return at_cutoff, sd, latest
+
+
+ANP_LAG_DAYS = 6  # a week's survey is assumed public 6 days after it ends
+PUMP_FEATURES = {"transport": ["gasoline", "ethanol", "diesel"], "housing": ["lpg"]}
+
+
+def _pump(rows) -> dict:
+    """Monthly % change in average pump price, using only weeks public by cutoff(m).
+
+    IPCA compares a month's average price with the previous month's, so the
+    feature does the same with ANP weeks (assigned to the month they end in).
+    """
+    weeks = defaultdict(list)
+    for _start, end, product, price in rows:
+        weeks[product].append((date.fromisoformat(end), price))
+    out = defaultdict(dict)
+    for product, obs in weeks.items():
+        by_month = defaultdict(list)
+        for end, price in obs:
+            by_month[(end.year, end.month)].append((end, price))
+        for m in by_month:
+            prev = by_month.get(shift(m, -1))
+            if not prev:
+                continue
+            seen = [v for e, v in by_month[m] if (e - date.min).days + ANP_LAG_DAYS <= (cutoff(m) - date.min).days]
+            if seen:
+                out[product][m] = 100 * np.log(np.mean(seen) / np.mean([v for _, v in prev]))
+    return out
 
 
 def build() -> Panel:
@@ -154,6 +196,7 @@ def build() -> Panel:
         ipcm[(int(yy), int(mm))] = v
 
     return Panel(
+        pump=_pump(load("anp_weekly.json")),
         ipcm=ipcm,
         months=months,
         ipca=ipca,
@@ -194,6 +237,8 @@ def features(p: Panel, g: str, m: tuple[int, int]) -> dict | None:
         "flag": p.flag[m] - p.flag[shift(m, -1)],
         "flag_lag": p.flag[shift(m, -1)] - p.flag[shift(m, -2)],
     }
+    for product in PUMP_FEATURES.get(g, []):
+        x[f"pump_{product}"] = p.pump[product].get(m, np.nan)
     for k in range(1, 13):
         x[f"m{k:02d}"] = 1.0 if m[1] == k else 0.0
     return x

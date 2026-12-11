@@ -1,5 +1,5 @@
 {
- "model_version": "1.0",
+ "model_version": "1.1",
  "live_log": [
   {
    "month": "2026-11",
@@ -16,7 +16,7 @@
    "actual": null
   }
  ],
- "generated": "2026-12-11T01:40Z",
+ "generated": "2026-12-11T01:46Z",
  "last_ipca": "2026-10",
  "window": [
   "2016-01",
@@ -26,9 +26,9 @@
  "table": [
   {
    "name": "Model",
-   "mae": 0.1243,
-   "rmse": 0.1709,
-   "bias": 0.0063,
+   "mae": 0.1195,
+   "rmse": 0.16,
+   "bias": 0.0021,
    "hit_10bp": 0.5538
   },
   {
@@ -51,30 +51,42 @@
    "rmse": 0.2186,
    "bias": 0.0025,
    "hit_10bp": 0.5308
+  },
+  {
+   "name": "Focus + model blend",
+   "mae": 0.0813,
+   "rmse": 0.1049,
+   "bias": -0.0082,
+   "hit_10bp": 0.6923
   }
  ],
  "tests": {
   "dm_model_vs_focus": {
-   "stat": 3.6958,
-   "p": 0.0002
+   "stat": 3.1548,
+   "p": 0.0016
   },
+  "dm_blend_vs_focus": {
+   "stat": -0.4476,
+   "p": 0.6545
+  },
+  "blend_weight": 0.1121,
   "dm_top5_vs_focus": {
    "stat": -0.3279,
    "p": 0.743
   },
   "enc_model_into_focus": {
-   "lambda": 0.0901,
-   "se": 0.0877,
-   "t": 1.0277,
-   "p": 0.3041
+   "lambda": 0.1078,
+   "se": 0.0807,
+   "t": 1.3351,
+   "p": 0.1818
   },
   "enc_focus_into_model": {
-   "lambda": 0.9099,
-   "se": 0.0877,
-   "t": 10.3728,
+   "lambda": 0.8922,
+   "se": 0.0807,
+   "t": 11.0558,
    "p": 0.0
   },
-  "model_wins": 0.3846
+  "model_wins": 0.4
  },
  "groups": [
   {
@@ -87,7 +99,7 @@
    "key": "housing",
    "label": "Housing",
    "weight": 15.4866,
-   "contrib_mae": 0.0446
+   "contrib_mae": 0.0454
   },
   {
    "key": "household",
@@ -105,7 +117,7 @@
    "key": "transport",
    "label": "Transport",
    "weight": 20.1747,
-   "contrib_mae": 0.0835
+   "contrib_mae": 0.0691
   },
   {
    "key": "health",
@@ -148,14 +160,18 @@
   {
    "name": "+ FX, Brent, tariff flags",
    "mae": 0.1243
+  },
+  {
+   "name": "+ ANP pump prices",
+   "mae": 0.1195
   }
  ],
  "bands": [
   {
    "name": "Model, conformal",
-   "coverage": 0.8019,
-   "width": 0.413,
-   "score": 0.6202
+   "coverage": 0.8585,
+   "width": 0.4565,
+   "score": 0.6011
   },
   {
    "name": "Focus, conformal",
@@ -206,10 +222,10 @@
  "next": {
   "month": "2026-11",
   "cutoff": "2026-12-05",
-  "model": 0.3393,
+  "model": 0.4121,
   "band80": [
-   0.1608,
-   0.5177
+   0.2444,
+   0.5797
   ],
   "focus": 0.36,
   "focus_latest": {
@@ -217,6 +233,8 @@
    "median": 0.36
   },
   "focus_top5": 0.41,
+  "blend": 0.3658,
+  "release": "2026-12-11",
   "ipca15": 0.22,
   "ipcm": 0.39,
   "groups": [
@@ -232,7 +250,7 @@
     "key": "housing",
     "label": "Housing",
     "weight": 15.386,
-    "pred": 0.4792,
+    "pred": 0.4793,
     "ipca15": -0.14,
     "contrib": 0.0737
    },
@@ -256,9 +274,9 @@
     "key": "transport",
     "label": "Transport",
     "weight": 20.0268,
-    "pred": -0.4535,
+    "pred": -0.0899,
     "ipca15": -0.71,
-    "contrib": -0.0908
+    "contrib": -0.018
    },
    {
     "key": "health",
@@ -298,1042 +316,1172 @@
   {
    "month": "2016-01",
    "actual": 1.27,
-   "model": 0.9001,
+   "model": 0.865,
    "focus": 1.08,
    "top5": 1.11,
-   "ipca15": 0.92
+   "ipca15": 0.92,
+   "blend": 1.08
   },
   {
    "month": "2016-02",
    "actual": 0.9,
-   "model": 1.2698,
+   "model": 1.2251,
    "focus": 0.95,
    "top5": 0.95,
-   "ipca15": 1.42
+   "ipca15": 1.42,
+   "blend": 0.95
   },
   {
    "month": "2016-03",
    "actual": 0.43,
-   "model": 0.3358,
+   "model": 0.2607,
    "focus": 0.53,
    "top5": 0.55,
-   "ipca15": 0.43
+   "ipca15": 0.43,
+   "blend": 0.53
   },
   {
    "month": "2016-04",
    "actual": 0.61,
-   "model": 0.5502,
+   "model": 0.6168,
    "focus": 0.53,
    "top5": 0.52,
-   "ipca15": 0.51
+   "ipca15": 0.51,
+   "blend": 0.53
   },
   {
    "month": "2016-05",
    "actual": 0.78,
-   "model": 0.7452,
+   "model": 0.7575,
    "focus": 0.72,
    "top5": 0.74,
-   "ipca15": 0.86
+   "ipca15": 0.86,
+   "blend": 0.72
   },
   {
    "month": "2016-06",
    "actual": 0.35,
-   "model": 0.0397,
+   "model": 0.0983,
    "focus": 0.38,
    "top5": 0.42,
-   "ipca15": 0.4
+   "ipca15": 0.4,
+   "blend": 0.38
   },
   {
    "month": "2016-07",
    "actual": 0.52,
-   "model": 0.5418,
+   "model": 0.5387,
    "focus": 0.42,
    "top5": 0.45,
-   "ipca15": 0.54
+   "ipca15": 0.54,
+   "blend": 0.42
   },
   {
    "month": "2016-08",
    "actual": 0.44,
-   "model": 0.3793,
+   "model": 0.3669,
    "focus": 0.43,
    "top5": 0.45,
-   "ipca15": 0.45
+   "ipca15": 0.45,
+   "blend": 0.43
   },
   {
    "month": "2016-09",
    "actual": 0.08,
-   "model": 0.2468,
+   "model": 0.2762,
    "focus": 0.23,
    "top5": 0.24,
-   "ipca15": 0.23
+   "ipca15": 0.23,
+   "blend": 0.23
   },
   {
    "month": "2016-10",
    "actual": 0.26,
-   "model": 0.3146,
+   "model": 0.2848,
    "focus": 0.3,
    "top5": 0.27,
-   "ipca15": 0.19
+   "ipca15": 0.19,
+   "blend": 0.3
   },
   {
    "month": "2016-11",
    "actual": 0.18,
-   "model": 0.3851,
+   "model": 0.3674,
    "focus": 0.31,
    "top5": 0.29,
-   "ipca15": 0.26
+   "ipca15": 0.26,
+   "blend": 0.31
   },
   {
    "month": "2016-12",
    "actual": 0.3,
-   "model": 0.2975,
+   "model": 0.2494,
    "focus": 0.37,
    "top5": 0.37,
-   "ipca15": 0.19
+   "ipca15": 0.19,
+   "blend": 0.37
   },
   {
    "month": "2017-01",
    "actual": 0.38,
-   "model": 0.5182,
+   "model": 0.5544,
    "focus": 0.47,
    "top5": 0.4,
-   "ipca15": 0.31
+   "ipca15": 0.31,
+   "blend": 0.47
   },
   {
    "month": "2017-02",
    "actual": 0.33,
-   "model": 0.5179,
+   "model": 0.4325,
    "focus": 0.43,
    "top5": 0.38,
-   "ipca15": 0.54
+   "ipca15": 0.54,
+   "blend": 0.43
   },
   {
    "month": "2017-03",
    "actual": 0.25,
-   "model": 0.2841,
+   "model": 0.2966,
    "focus": 0.23,
    "top5": 0.21,
-   "ipca15": 0.15
+   "ipca15": 0.15,
+   "blend": 0.23
   },
   {
    "month": "2017-04",
    "actual": 0.14,
-   "model": 0.2274,
+   "model": 0.226,
    "focus": 0.18,
    "top5": 0.15,
-   "ipca15": 0.21
+   "ipca15": 0.21,
+   "blend": 0.18
   },
   {
    "month": "2017-05",
    "actual": 0.31,
-   "model": 0.342,
+   "model": 0.3266,
    "focus": 0.46,
    "top5": 0.44,
-   "ipca15": 0.24
+   "ipca15": 0.24,
+   "blend": 0.46
   },
   {
    "month": "2017-06",
    "actual": -0.23,
-   "model": -0.1146,
+   "model": -0.1738,
    "focus": -0.17,
    "top5": -0.27,
-   "ipca15": 0.16
+   "ipca15": 0.16,
+   "blend": -0.17
   },
   {
    "month": "2017-07",
    "actual": 0.24,
-   "model": 0.1561,
+   "model": 0.1814,
    "focus": 0.16,
    "top5": 0.11,
-   "ipca15": -0.18
+   "ipca15": -0.18,
+   "blend": 0.16
   },
   {
    "month": "2017-08",
    "actual": 0.19,
-   "model": 0.2379,
+   "model": 0.3281,
    "focus": 0.38,
    "top5": 0.34,
-   "ipca15": 0.35
+   "ipca15": 0.35,
+   "blend": 0.38
   },
   {
    "month": "2017-09",
    "actual": 0.16,
-   "model": 0.2167,
+   "model": 0.2007,
    "focus": 0.1,
    "top5": 0.08,
-   "ipca15": 0.11
+   "ipca15": 0.11,
+   "blend": 0.1
   },
   {
    "month": "2017-10",
    "actual": 0.42,
-   "model": 0.4585,
+   "model": 0.4424,
    "focus": 0.48,
    "top5": 0.49,
-   "ipca15": 0.34
+   "ipca15": 0.34,
+   "blend": 0.48
   },
   {
    "month": "2017-11",
    "actual": 0.28,
-   "model": 0.3645,
+   "model": 0.3731,
    "focus": 0.38,
    "top5": 0.39,
-   "ipca15": 0.32
+   "ipca15": 0.32,
+   "blend": 0.38
   },
   {
    "month": "2017-12",
    "actual": 0.44,
-   "model": 0.351,
+   "model": 0.3735,
    "focus": 0.29,
    "top5": 0.3,
-   "ipca15": 0.35
+   "ipca15": 0.35,
+   "blend": 0.29
   },
   {
    "month": "2018-01",
    "actual": 0.29,
-   "model": 0.5028,
+   "model": 0.5563,
    "focus": 0.4,
    "top5": 0.38,
-   "ipca15": 0.39
+   "ipca15": 0.39,
+   "blend": 0.4171
   },
   {
    "month": "2018-02",
    "actual": 0.32,
-   "model": 0.5022,
+   "model": 0.4728,
    "focus": 0.33,
    "top5": 0.34,
-   "ipca15": 0.38
+   "ipca15": 0.38,
+   "blend": 0.3385
   },
   {
    "month": "2018-03",
    "actual": 0.09,
-   "model": 0.055,
+   "model": 0.0597,
    "focus": 0.14,
    "top5": 0.12,
-   "ipca15": 0.1
+   "ipca15": 0.1,
+   "blend": 0.1357
   },
   {
    "month": "2018-04",
    "actual": 0.22,
-   "model": 0.3325,
+   "model": 0.3333,
    "focus": 0.31,
    "top5": 0.32,
-   "ipca15": 0.21
+   "ipca15": 0.21,
+   "blend": 0.3114
   },
   {
    "month": "2018-05",
    "actual": 0.4,
-   "model": 0.2575,
+   "model": 0.2853,
    "focus": 0.3,
    "top5": 0.27,
-   "ipca15": 0.14
+   "ipca15": 0.14,
+   "blend": 0.2992
   },
   {
    "month": "2018-06",
    "actual": 1.26,
-   "model": 1.4672,
+   "model": 1.5473,
    "focus": 1.17,
    "top5": 1.17,
-   "ipca15": 1.11
+   "ipca15": 1.11,
+   "blend": 1.1901
   },
   {
    "month": "2018-07",
    "actual": 0.33,
-   "model": 0.1402,
+   "model": 0.0158,
    "focus": 0.29,
    "top5": 0.29,
-   "ipca15": 0.64
+   "ipca15": 0.64,
+   "blend": 0.2627
   },
   {
    "month": "2018-08",
    "actual": -0.09,
-   "model": 0.1463,
+   "model": 0.1769,
    "focus": 0.0,
    "top5": 0.0,
-   "ipca15": 0.13
+   "ipca15": 0.13,
+   "blend": 0.0125
   },
   {
    "month": "2018-09",
    "actual": 0.48,
-   "model": 0.3574,
+   "model": 0.4257,
    "focus": 0.42,
    "top5": 0.45,
-   "ipca15": 0.09
+   "ipca15": 0.09,
+   "blend": 0.4203
   },
   {
    "month": "2018-10",
    "actual": 0.45,
-   "model": 0.5399,
+   "model": 0.5497,
    "focus": 0.55,
    "top5": 0.57,
-   "ipca15": 0.58
+   "ipca15": 0.58,
+   "blend": 0.55
   },
   {
    "month": "2018-11",
    "actual": -0.21,
-   "model": 0.1322,
+   "model": 0.1239,
    "focus": -0.07,
    "top5": -0.09,
-   "ipca15": 0.19
+   "ipca15": 0.19,
+   "blend": -0.0613
   },
   {
    "month": "2018-12",
    "actual": 0.15,
-   "model": 0.1476,
+   "model": 0.0618,
    "focus": 0.1,
    "top5": 0.07,
-   "ipca15": -0.16
+   "ipca15": -0.16,
+   "blend": 0.0998
   },
   {
    "month": "2019-01",
    "actual": 0.32,
-   "model": 0.4379,
+   "model": 0.3862,
    "focus": 0.38,
    "top5": 0.35,
-   "ipca15": 0.3
+   "ipca15": 0.3,
+   "blend": 0.38
   },
   {
    "month": "2019-02",
    "actual": 0.43,
-   "model": 0.3399,
+   "model": 0.3027,
    "focus": 0.35,
    "top5": 0.37,
-   "ipca15": 0.34
+   "ipca15": 0.34,
+   "blend": 0.35
   },
   {
    "month": "2019-03",
    "actual": 0.75,
-   "model": 0.5392,
+   "model": 0.5861,
    "focus": 0.55,
    "top5": 0.5,
-   "ipca15": 0.54
+   "ipca15": 0.54,
+   "blend": 0.55
   },
   {
    "month": "2019-04",
    "actual": 0.57,
-   "model": 0.5918,
+   "model": 0.5872,
    "focus": 0.6,
    "top5": 0.6,
-   "ipca15": 0.72
+   "ipca15": 0.72,
+   "blend": 0.5999
   },
   {
    "month": "2019-05",
    "actual": 0.13,
-   "model": 0.3227,
+   "model": 0.3579,
    "focus": 0.24,
    "top5": 0.23,
-   "ipca15": 0.35
+   "ipca15": 0.35,
+   "blend": 0.2407
   },
   {
    "month": "2019-06",
    "actual": 0.01,
-   "model": -0.204,
+   "model": -0.2016,
    "focus": -0.03,
    "top5": -0.04,
-   "ipca15": 0.06
+   "ipca15": 0.06,
+   "blend": -0.03
   },
   {
    "month": "2019-07",
    "actual": 0.19,
-   "model": 0.2435,
+   "model": 0.2134,
    "focus": 0.23,
    "top5": 0.23,
-   "ipca15": 0.09
+   "ipca15": 0.09,
+   "blend": 0.23
   },
   {
    "month": "2019-08",
    "actual": 0.11,
-   "model": 0.2268,
+   "model": 0.1954,
    "focus": 0.12,
    "top5": 0.11,
-   "ipca15": 0.08
+   "ipca15": 0.08,
+   "blend": 0.12
   },
   {
    "month": "2019-09",
    "actual": -0.04,
-   "model": 0.0988,
+   "model": 0.1207,
    "focus": 0.05,
    "top5": 0.07,
-   "ipca15": 0.09
+   "ipca15": 0.09,
+   "blend": 0.05
   },
   {
    "month": "2019-10",
    "actual": 0.1,
-   "model": 0.003,
+   "model": 0.037,
    "focus": 0.08,
    "top5": 0.08,
-   "ipca15": 0.09
+   "ipca15": 0.09,
+   "blend": 0.08
   },
   {
    "month": "2019-11",
    "actual": 0.51,
-   "model": 0.3558,
+   "model": 0.3375,
    "focus": 0.45,
    "top5": 0.48,
-   "ipca15": 0.14
+   "ipca15": 0.14,
+   "blend": 0.45
   },
   {
    "month": "2019-12",
    "actual": 1.15,
-   "model": 1.1254,
+   "model": 1.1327,
    "focus": 0.98,
    "top5": 1.05,
-   "ipca15": 1.05
+   "ipca15": 1.05,
+   "blend": 0.98
   },
   {
    "month": "2020-01",
    "actual": 0.21,
-   "model": 0.4553,
+   "model": 0.4844,
    "focus": 0.34,
    "top5": 0.35,
-   "ipca15": 0.71
+   "ipca15": 0.71,
+   "blend": 0.34
   },
   {
    "month": "2020-02",
    "actual": 0.25,
-   "model": 0.2496,
+   "model": 0.2195,
    "focus": 0.15,
    "top5": 0.15,
-   "ipca15": 0.22
+   "ipca15": 0.22,
+   "blend": 0.15
   },
   {
    "month": "2020-03",
    "actual": 0.07,
-   "model": -0.3007,
+   "model": -0.2226,
    "focus": 0.1,
    "top5": 0.09,
-   "ipca15": 0.02
+   "ipca15": 0.02,
+   "blend": 0.1
   },
   {
    "month": "2020-04",
    "actual": -0.31,
-   "model": 0.1442,
+   "model": 0.0331,
    "focus": -0.19,
    "top5": -0.28,
-   "ipca15": -0.01
+   "ipca15": -0.01,
+   "blend": -0.19
   },
   {
    "month": "2020-05",
    "actual": -0.38,
-   "model": -0.45,
+   "model": -0.5936,
    "focus": -0.43,
    "top5": -0.43,
-   "ipca15": -0.59
+   "ipca15": -0.59,
+   "blend": -0.43
   },
   {
    "month": "2020-06",
    "actual": 0.26,
-   "model": 0.208,
+   "model": 0.2753,
    "focus": 0.24,
    "top5": 0.25,
-   "ipca15": 0.02
+   "ipca15": 0.02,
+   "blend": 0.24
   },
   {
    "month": "2020-07",
    "actual": 0.36,
-   "model": 0.3968,
+   "model": 0.4071,
    "focus": 0.36,
    "top5": 0.35,
-   "ipca15": 0.3
+   "ipca15": 0.3,
+   "blend": 0.36
   },
   {
    "month": "2020-08",
    "actual": 0.24,
-   "model": 0.3195,
+   "model": 0.3114,
    "focus": 0.21,
    "top5": 0.2,
-   "ipca15": 0.23
+   "ipca15": 0.23,
+   "blend": 0.21
   },
   {
    "month": "2020-09",
    "actual": 0.64,
-   "model": 0.6057,
+   "model": 0.5638,
    "focus": 0.44,
    "top5": 0.47,
-   "ipca15": 0.45
+   "ipca15": 0.45,
+   "blend": 0.44
   },
   {
    "month": "2020-10",
    "actual": 0.86,
-   "model": 0.909,
+   "model": 0.8304,
    "focus": 0.8,
    "top5": 0.82,
-   "ipca15": 0.94
+   "ipca15": 0.94,
+   "blend": 0.8
   },
   {
    "month": "2020-11",
    "actual": 0.89,
-   "model": 0.8157,
+   "model": 0.7918,
    "focus": 0.77,
    "top5": 0.76,
-   "ipca15": 0.81
+   "ipca15": 0.81,
+   "blend": 0.77
   },
   {
    "month": "2020-12",
    "actual": 1.35,
-   "model": 1.4319,
+   "model": 1.4271,
    "focus": 1.22,
    "top5": 1.21,
-   "ipca15": 1.06
+   "ipca15": 1.06,
+   "blend": 1.22
   },
   {
    "month": "2021-01",
    "actual": 0.25,
-   "model": 0.1729,
+   "model": 0.2375,
    "focus": 0.3,
    "top5": 0.34,
-   "ipca15": 0.78
+   "ipca15": 0.78,
+   "blend": 0.2989
   },
   {
    "month": "2021-02",
    "actual": 0.86,
-   "model": 0.6658,
+   "model": 0.7883,
    "focus": 0.68,
    "top5": 0.71,
-   "ipca15": 0.48
+   "ipca15": 0.48,
+   "blend": 0.6822
   },
   {
    "month": "2021-03",
    "actual": 0.93,
-   "model": 0.8236,
+   "model": 0.8656,
    "focus": 0.95,
    "top5": 0.9182,
-   "ipca15": 0.93
+   "ipca15": 0.93,
+   "blend": 0.9468
   },
   {
    "month": "2021-04",
    "actual": 0.31,
-   "model": 0.4031,
+   "model": 0.253,
    "focus": 0.3,
    "top5": 0.29,
-   "ipca15": 0.6
+   "ipca15": 0.6,
+   "blend": 0.2982
   },
   {
    "month": "2021-05",
    "actual": 0.83,
-   "model": 0.6623,
+   "model": 0.7741,
    "focus": 0.7,
    "top5": 0.71,
-   "ipca15": 0.44
+   "ipca15": 0.44,
+   "blend": 0.7029
   },
   {
    "month": "2021-06",
    "actual": 0.53,
-   "model": 0.5446,
+   "model": 0.5332,
    "focus": 0.58,
    "top5": 0.585,
-   "ipca15": 0.83
+   "ipca15": 0.83,
+   "blend": 0.5778
   },
   {
    "month": "2021-07",
    "actual": 0.96,
-   "model": 1.0065,
+   "model": 0.9798,
    "focus": 0.94,
    "top5": 0.965,
-   "ipca15": 0.72
+   "ipca15": 0.72,
+   "blend": 0.942
   },
   {
    "month": "2021-08",
    "actual": 0.87,
-   "model": 0.5912,
+   "model": 0.5922,
    "focus": 0.67,
    "top5": 0.715,
-   "ipca15": 0.89
+   "ipca15": 0.89,
+   "blend": 0.6661
   },
   {
    "month": "2021-09",
    "actual": 1.16,
-   "model": 1.4006,
+   "model": 1.3611,
    "focus": 1.15,
    "top5": 1.23,
-   "ipca15": 1.14
+   "ipca15": 1.14,
+   "blend": 1.1575
   },
   {
    "month": "2021-10",
    "actual": 1.25,
-   "model": 1.0699,
+   "model": 1.0619,
    "focus": 0.9983,
    "top5": 1.0,
-   "ipca15": 1.2
+   "ipca15": 1.2,
+   "blend": 1.0006
   },
   {
    "month": "2021-11",
    "actual": 0.95,
-   "model": 0.903,
+   "model": 0.9756,
    "focus": 1.07,
    "top5": 1.07,
-   "ipca15": 1.17
+   "ipca15": 1.17,
+   "blend": 1.0653
   },
   {
    "month": "2021-12",
    "actual": 0.73,
-   "model": 0.78,
+   "model": 0.6616,
    "focus": 0.6721,
    "top5": 0.68,
-   "ipca15": 0.78
+   "ipca15": 0.78,
+   "blend": 0.6715
   },
   {
    "month": "2022-01",
    "actual": 0.54,
-   "model": 0.4855,
+   "model": 0.523,
    "focus": 0.55,
    "top5": 0.58,
-   "ipca15": 0.58
+   "ipca15": 0.58,
+   "blend": 0.5484
   },
   {
    "month": "2022-02",
    "actual": 1.01,
-   "model": 0.8454,
+   "model": 0.7411,
    "focus": 0.89,
    "top5": 0.95,
-   "ipca15": 0.99
+   "ipca15": 0.99,
+   "blend": 0.8813
   },
   {
    "month": "2022-03",
    "actual": 1.62,
-   "model": 0.844,
+   "model": 1.0287,
    "focus": 1.2,
    "top5": 1.31,
-   "ipca15": 0.95
+   "ipca15": 0.95,
+   "blend": 1.1927
   },
   {
    "month": "2022-04",
    "actual": 1.06,
-   "model": 1.2769,
+   "model": 1.215,
    "focus": 0.95,
    "top5": 0.96,
-   "ipca15": 1.73
+   "ipca15": 1.73,
+   "blend": 0.95
   },
   {
    "month": "2022-05",
    "actual": 0.47,
-   "model": 0.1853,
+   "model": 0.1304,
    "focus": 0.54,
    "top5": 0.53,
-   "ipca15": 0.59
+   "ipca15": 0.59,
+   "blend": 0.5372
   },
   {
    "month": "2022-06",
    "actual": 0.67,
-   "model": 0.7938,
+   "model": 0.7757,
    "focus": 0.69,
    "top5": 0.73,
-   "ipca15": 0.69
+   "ipca15": 0.69,
+   "blend": 0.6922
   },
   {
    "month": "2022-07",
    "actual": -0.68,
-   "model": -0.0777,
+   "model": -0.2616,
    "focus": -0.64,
    "top5": -0.63,
-   "ipca15": 0.13
+   "ipca15": 0.13,
+   "blend": -0.6309
   },
   {
    "month": "2022-08",
    "actual": -0.36,
-   "model": -0.6833,
+   "model": -0.7769,
    "focus": -0.35,
    "top5": -0.33,
-   "ipca15": -0.73
+   "ipca15": -0.73,
+   "blend": -0.3554
   },
   {
    "month": "2022-09",
    "actual": -0.29,
-   "model": -0.2668,
+   "model": -0.4576,
    "focus": -0.22,
    "top5": -0.206,
-   "ipca15": -0.37
+   "ipca15": -0.37,
+   "blend": -0.2233
   },
   {
    "month": "2022-10",
    "actual": 0.59,
-   "model": 0.5515,
+   "model": 0.4522,
    "focus": 0.42,
    "top5": 0.38,
-   "ipca15": 0.16
+   "ipca15": 0.16,
+   "blend": 0.4207
   },
   {
    "month": "2022-11",
    "actual": 0.41,
-   "model": 0.4391,
+   "model": 0.5823,
    "focus": 0.5289,
    "top5": 0.545,
-   "ipca15": 0.53
+   "ipca15": 0.53,
+   "blend": 0.5302
   },
   {
    "month": "2022-12",
    "actual": 0.62,
-   "model": 0.546,
+   "model": 0.5323,
    "focus": 0.46,
    "top5": 0.48,
-   "ipca15": 0.52
+   "ipca15": 0.52,
+   "blend": 0.4616
   },
   {
    "month": "2023-01",
    "actual": 0.53,
-   "model": 0.5521,
+   "model": 0.5631,
    "focus": 0.55,
    "top5": 0.5,
-   "ipca15": 0.55
+   "ipca15": 0.55,
+   "blend": 0.5504
   },
   {
    "month": "2023-02",
    "actual": 0.84,
-   "model": 0.6754,
+   "model": 0.7144,
    "focus": 0.78,
    "top5": 0.79,
-   "ipca15": 0.76
+   "ipca15": 0.76,
+   "blend": 0.7782
   },
   {
    "month": "2023-03",
    "actual": 0.71,
-   "model": 0.659,
+   "model": 0.8502,
    "focus": 0.77,
    "top5": 0.7,
-   "ipca15": 0.69
+   "ipca15": 0.69,
+   "blend": 0.772
   },
   {
    "month": "2023-04",
    "actual": 0.61,
-   "model": 0.3875,
+   "model": 0.3564,
    "focus": 0.55,
    "top5": 0.53,
-   "ipca15": 0.57
+   "ipca15": 0.57,
+   "blend": 0.5456
   },
   {
    "month": "2023-05",
    "actual": 0.23,
-   "model": 0.491,
+   "model": 0.4684,
    "focus": 0.37,
    "top5": 0.35,
-   "ipca15": 0.51
+   "ipca15": 0.51,
+   "blend": 0.3716
   },
   {
    "month": "2023-06",
    "actual": -0.08,
-   "model": -0.1984,
+   "model": -0.1793,
    "focus": -0.09,
    "top5": -0.15,
-   "ipca15": 0.04
+   "ipca15": 0.04,
+   "blend": -0.0908
   },
   {
    "month": "2023-07",
    "actual": 0.12,
-   "model": 0.1845,
+   "model": 0.1901,
    "focus": 0.08,
    "top5": 0.06,
-   "ipca15": -0.07
+   "ipca15": -0.07,
+   "blend": 0.081
   },
   {
    "month": "2023-08",
    "actual": 0.23,
-   "model": 0.0951,
+   "model": 0.102,
    "focus": 0.2664,
    "top5": 0.22,
-   "ipca15": 0.28
+   "ipca15": 0.28,
+   "blend": 0.2646
   },
   {
    "month": "2023-09",
    "actual": 0.26,
-   "model": 0.5694,
+   "model": 0.5033,
    "focus": 0.35,
    "top5": 0.34,
-   "ipca15": 0.35
+   "ipca15": 0.35,
+   "blend": 0.3521
   },
   {
    "month": "2023-10",
    "actual": 0.24,
-   "model": 0.2697,
+   "model": 0.1775,
    "focus": 0.28,
    "top5": 0.3,
-   "ipca15": 0.21
+   "ipca15": 0.21,
+   "blend": 0.2793
   },
   {
    "month": "2023-11",
    "actual": 0.28,
-   "model": 0.4584,
+   "model": 0.3735,
    "focus": 0.29,
    "top5": 0.29,
-   "ipca15": 0.33
+   "ipca15": 0.33,
+   "blend": 0.2907
   },
   {
    "month": "2023-12",
    "actual": 0.56,
-   "model": 0.375,
+   "model": 0.376,
    "focus": 0.41,
    "top5": 0.4,
-   "ipca15": 0.4
+   "ipca15": 0.4,
+   "blend": 0.4097
   },
   {
    "month": "2024-01",
    "actual": 0.42,
-   "model": 0.3869,
+   "model": 0.4527,
    "focus": 0.37,
    "top5": 0.3454,
-   "ipca15": 0.31
+   "ipca15": 0.31,
+   "blend": 0.3705
   },
   {
    "month": "2024-02",
    "actual": 0.83,
-   "model": 0.8026,
+   "model": 0.8417,
    "focus": 0.77,
    "top5": 0.74,
-   "ipca15": 0.78
+   "ipca15": 0.78,
+   "blend": 0.7706
   },
   {
    "month": "2024-03",
    "actual": 0.16,
-   "model": 0.3231,
+   "model": 0.3344,
    "focus": 0.24,
    "top5": 0.24,
-   "ipca15": 0.36
+   "ipca15": 0.36,
+   "blend": 0.2409
   },
   {
    "month": "2024-04",
    "actual": 0.38,
-   "model": 0.3333,
+   "model": 0.4243,
    "focus": 0.34,
    "top5": 0.34,
-   "ipca15": 0.21
+   "ipca15": 0.21,
+   "blend": 0.3405
   },
   {
    "month": "2024-05",
    "actual": 0.46,
-   "model": 0.3595,
+   "model": 0.3148,
    "focus": 0.39,
    "top5": 0.41,
-   "ipca15": 0.44
+   "ipca15": 0.44,
+   "blend": 0.3894
   },
   {
    "month": "2024-06",
    "actual": 0.21,
-   "model": 0.3363,
+   "model": 0.3461,
    "focus": 0.32,
    "top5": 0.34,
-   "ipca15": 0.39
+   "ipca15": 0.39,
+   "blend": 0.3201
   },
   {
    "month": "2024-07",
    "actual": 0.38,
-   "model": 0.357,
+   "model": 0.4051,
    "focus": 0.33,
    "top5": 0.35,
-   "ipca15": 0.3
+   "ipca15": 0.3,
+   "blend": 0.3303
   },
   {
    "month": "2024-08",
    "actual": -0.02,
-   "model": 0.0096,
+   "model": 0.0099,
    "focus": 0.03,
    "top5": 0.05,
-   "ipca15": 0.19
+   "ipca15": 0.19,
+   "blend": 0.0299
   },
   {
    "month": "2024-09",
    "actual": 0.44,
-   "model": 0.4648,
+   "model": 0.5471,
    "focus": 0.47,
    "top5": 0.47,
-   "ipca15": 0.13
+   "ipca15": 0.13,
+   "blend": 0.4705
   },
   {
    "month": "2024-10",
    "actual": 0.56,
-   "model": 0.5713,
+   "model": 0.6068,
    "focus": 0.53,
    "top5": 0.51,
-   "ipca15": 0.54
+   "ipca15": 0.54,
+   "blend": 0.5304
   },
   {
    "month": "2024-11",
    "actual": 0.39,
-   "model": 0.3441,
+   "model": 0.2655,
    "focus": 0.31,
    "top5": 0.27,
-   "ipca15": 0.62
+   "ipca15": 0.62,
+   "blend": 0.3097
   },
   {
    "month": "2024-12",
    "actual": 0.52,
-   "model": 0.3998,
+   "model": 0.4908,
    "focus": 0.58,
    "top5": 0.586,
-   "ipca15": 0.34
+   "ipca15": 0.34,
+   "blend": 0.5796
   },
   {
    "month": "2025-01",
    "actual": 0.16,
-   "model": 0.1834,
+   "model": 0.0859,
    "focus": 0.14,
    "top5": 0.12,
-   "ipca15": 0.11
+   "ipca15": 0.11,
+   "blend": 0.1396
   },
   {
    "month": "2025-02",
    "actual": 1.31,
-   "model": 1.2603,
+   "model": 1.2789,
    "focus": 1.35,
    "top5": 1.4,
-   "ipca15": 1.23
+   "ipca15": 1.23,
+   "blend": 1.3495
   },
   {
    "month": "2025-03",
    "actual": 0.56,
-   "model": 0.5775,
+   "model": 0.5187,
    "focus": 0.56,
    "top5": 0.55,
-   "ipca15": 0.64
+   "ipca15": 0.64,
+   "blend": 0.5597
   },
   {
    "month": "2025-04",
    "actual": 0.43,
-   "model": 0.3337,
+   "model": 0.4276,
    "focus": 0.43,
    "top5": 0.4,
-   "ipca15": 0.43
+   "ipca15": 0.43,
+   "blend": 0.43
   },
   {
    "month": "2025-05",
    "actual": 0.26,
-   "model": 0.3563,
+   "model": 0.3733,
    "focus": 0.38,
    "top5": 0.42,
-   "ipca15": 0.36
+   "ipca15": 0.36,
+   "blend": 0.3799
   },
   {
    "month": "2025-06",
    "actual": 0.24,
-   "model": 0.2773,
+   "model": 0.215,
    "focus": 0.2332,
    "top5": 0.22,
-   "ipca15": 0.26
+   "ipca15": 0.26,
+   "blend": 0.2331
   },
   {
    "month": "2025-07",
    "actual": 0.26,
-   "model": 0.3108,
+   "model": 0.2787,
    "focus": 0.34,
    "top5": 0.3345,
-   "ipca15": 0.33
+   "ipca15": 0.33,
+   "blend": 0.3395
   },
   {
    "month": "2025-08",
    "actual": -0.11,
-   "model": -0.0859,
+   "model": -0.0576,
    "focus": -0.15,
    "top5": -0.17,
-   "ipca15": -0.14
+   "ipca15": -0.14,
+   "blend": -0.149
   },
   {
    "month": "2025-09",
    "actual": 0.48,
-   "model": 0.5402,
+   "model": 0.5645,
    "focus": 0.55,
    "top5": 0.5587,
-   "ipca15": 0.48
+   "ipca15": 0.48,
+   "blend": 0.5502
   },
   {
    "month": "2025-10",
    "actual": 0.09,
-   "model": 0.0685,
+   "model": 0.0857,
    "focus": 0.1533,
    "top5": 0.16,
-   "ipca15": 0.18
+   "ipca15": 0.18,
+   "blend": 0.1525
   },
   {
    "month": "2025-11",
    "actual": 0.18,
-   "model": 0.3456,
+   "model": 0.3253,
    "focus": 0.2,
    "top5": 0.16,
-   "ipca15": 0.2
+   "ipca15": 0.2,
+   "blend": 0.2017
   },
   {
    "month": "2025-12",
    "actual": 0.33,
-   "model": 0.2941,
+   "model": 0.2948,
    "focus": 0.37,
    "top5": 0.37,
-   "ipca15": 0.25
+   "ipca15": 0.25,
+   "blend": 0.3691
   },
   {
    "month": "2026-01",
    "actual": 0.33,
-   "model": 0.2407,
+   "model": 0.3109,
    "focus": 0.34,
    "top5": 0.33,
-   "ipca15": 0.2
+   "ipca15": 0.2,
+   "blend": 0.3396
   },
   {
    "month": "2026-02",
    "actual": 0.7,
-   "model": 0.84,
+   "model": 0.7001,
    "focus": 0.47,
    "top5": 0.41,
-   "ipca15": 0.84
+   "ipca15": 0.84,
+   "blend": 0.4732
   },
   {
    "month": "2026-03",
    "actual": 0.88,
-   "model": 0.6818,
+   "model": 0.7281,
    "focus": 0.55,
    "top5": 0.4475,
-   "ipca15": 0.44
+   "ipca15": 0.44,
+   "blend": 0.5567
   },
   {
    "month": "2026-04",
    "actual": 0.67,
-   "model": 0.8228,
+   "model": 0.8024,
    "focus": 0.69,
    "top5": 0.68,
-   "ipca15": 0.89
+   "ipca15": 0.89,
+   "blend": 0.6971
   },
   {
    "month": "2026-05",
    "actual": 0.58,
-   "model": 0.6458,
+   "model": 0.654,
    "focus": 0.48,
    "top5": 0.5484,
-   "ipca15": 0.62
+   "ipca15": 0.62,
+   "blend": 0.4908
   },
   {
    "month": "2026-06",
    "actual": 0.16,
-   "model": 0.1517,
+   "model": 0.1878,
    "focus": 0.32,
    "top5": 0.3,
-   "ipca15": 0.41
+   "ipca15": 0.41,
+   "blend": 0.3109
   },
   {
    "month": "2026-07",
    "actual": 0.07,
-   "model": -0.0095,
+   "model": 0.0324,
    "focus": 0.08,
    "top5": 0.11,
-   "ipca15": 0.06
+   "ipca15": 0.06,
+   "blend": 0.0763
   },
   {
    "month": "2026-08",
    "actual": -0.32,
-   "model": -0.3839,
+   "model": -0.3552,
    "focus": -0.2282,
    "top5": -0.25,
-   "ipca15": -0.4
+   "ipca15": -0.4,
+   "blend": -0.2381
   },
   {
    "month": "2026-09",
    "actual": 0.82,
-   "model": 1.083,
+   "model": 0.9682,
    "focus": 0.6,
    "top5": 0.65,
-   "ipca15": 0.7
+   "ipca15": 0.7,
+   "blend": 0.6304
   },
   {
    "month": "2026-10",
    "actual": 0.14,
-   "model": 0.2607,
+   "model": 0.253,
    "focus": 0.27,
    "top5": 0.21,
-   "ipca15": 0.32
+   "ipca15": 0.32,
+   "blend": 0.2681
   }
  ]
 }

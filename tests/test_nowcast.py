@@ -96,3 +96,23 @@ def test_live_log_freezes_once_and_only_fills_actual(tmp_path, monkeypatch):
     # A month already published is never frozen after the fact.
     late = {**nxt, "month": "2026-10", "cutoff": "2026-11-05"}
     assert len(live.update(late, {"2026-10": 0.14, "2026-11": 0.30}, "1.0", date(2026, 12, 11))) == 1
+
+
+def test_cutoff_is_always_before_the_ipca_release():
+    from nowcast.dataset import RELEASES
+
+    assert len(RELEASES) > 100
+    assert all(cutoff(m) < rel for m, rel in RELEASES.items())
+    assert cutoff((2018, 9)) == date(2018, 10, 4)  # IBGE released on Oct 5
+
+
+def test_pump_feature_only_uses_weeks_public_by_cutoff(panel):
+    from nowcast.dataset import ANP_LAG_DAYS
+
+    rows = load("anp_weekly.json")
+    m = (2022, 7)
+    used = [r for r in rows if r[2] == "gasoline" and r[1][:7] == "2022-07"
+            and date.fromisoformat(r[1]).toordinal() + ANP_LAG_DAYS <= cutoff(m).toordinal()]
+    prev = [r[3] for r in rows if r[2] == "gasoline" and r[1][:7] == "2022-06"]
+    expected = 100 * np.log(np.mean([r[3] for r in used]) / np.mean(prev))
+    assert panel.pump["gasoline"][m] == pytest.approx(expected)

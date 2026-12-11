@@ -26,16 +26,21 @@ function render(d) {
   const n = d.next;
   if (n) {
     const fl = n.focus_latest && n.focus_latest.median !== n.focus ? `latest survey ${n.focus_latest.date}: ${pp(n.focus_latest.median)}` : `survey before ${n.cutoff}`;
+    // If this month is already frozen, the card shows the frozen numbers: those are what gets scored.
+    const fz = (d.live_log || []).find(e => e.month === n.month);
+    const shown = fz ? fz.model : n.model, band = fz ? fz.band80 : n.band80;
+    const rel = n.release ? `IBGE publishes ${new Date(n.release + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : '';
     $('live-card').innerHTML = `
-      <div class="main"><div class="k">IPCA ${mlabel(n.month)} · model nowcast</div><div class="v" style="color:${C.model}">${pp(n.model)}%</div><div class="s">80% band ${pp(n.band80[0])} to ${pp(n.band80[1])}</div></div>
+      <div class="main"><div class="k">IPCA ${mlabel(n.month)} · model nowcast${fz ? ` · frozen v${fz.model_version}` : ''}</div><div class="v" style="color:${C.model}">${pp(shown)}%</div><div class="s">80% band ${pp(band[0])} to ${pp(band[1])}${rel ? ' · ' + rel : ''}</div></div>
       <div><div class="k"><span class="sw" style="background:${C.focus}"></span>Focus median</div><div class="v">${pp(n.focus)}%</div><div class="s">${fl}</div></div>
-      <div><div class="k">Focus Top 5</div><div class="v">${pp(n.focus_top5)}%</div><div class="s">best-ranked forecasters</div></div>
-      <div><div class="k">IPCA-15 ${mlabel(n.month)}</div><div class="v">${pp(n.ipca15)}%</div><div class="s">IPC-M ${pp(n.ipcm)}%</div></div>`;
-    const diff = n.model - n.focus;
+      <div><div class="k">Focus + model blend</div><div class="v">${pp(fz && fz.blend != null ? fz.blend : n.blend)}%</div><div class="s">${Math.round(d.tests.blend_weight * 100)}% weight on the model</div></div>
+      <div><div class="k">IPCA-15 ${mlabel(n.month)}</div><div class="v">${pp(n.ipca15)}%</div><div class="s">IPC-M ${pp(n.ipcm)}% · Top 5 ${pp(n.focus_top5)}%</div></div>`;
+    const diff = shown - n.focus;
     $('live-note').innerHTML = `
-      <p>The model expects <b>${pp(n.model)}%</b> for ${mlabel(n.month)}, ${Math.abs(diff) < 0.02 ? 'in line with' : diff > 0 ? `${pp(diff)} p.p. above` : `${pp(-diff)} p.p. below`} the Focus median of ${pp(n.focus)}%. Both were frozen on ${n.cutoff}.</p>
-      <p>History says to bet on Focus when they disagree. The model is here to show how far public data alone gets you, not to beat the consensus.</p>
-      <p style="color:${C.dim}">Last published IPCA: ${mlabel(d.last_ipca)}. This page rebuilds itself after each IBGE release.</p>`;
+      <p>The model expects <b>${pp(shown)}%</b> for ${mlabel(n.month)}, ${Math.abs(diff) < 0.02 ? 'in line with' : diff > 0 ? `${pp(diff)} p.p. above` : `${pp(-diff)} p.p. below`} the Focus median of ${pp(n.focus)}%. Both were frozen on ${n.cutoff}.</p>
+      ${fz && fz.model_version !== d.model_version ? `<p>This month was frozen with model v${fz.model_version}. The current model (v${d.model_version}) would say ${pp(n.model)}%, but the frozen number is the one that counts. The group breakdown below is from v${d.model_version}.</p>` : ''}
+      <p>History says to bet on Focus when they disagree. The model is here to show how far public data alone gets you.</p>
+      <p style="color:${C.dim}">Last published IPCA: ${mlabel(d.last_ipca)}. This page rebuilds itself every day.</p>`;
     const g = n.groups.slice().sort((a, b) => b.contrib - a.contrib);
     const el = $('live-groups');
     el.replaceChildren(Plot.plot({
@@ -54,7 +59,7 @@ function render(d) {
 
   // Scoreboard
   const dm = t.dm_model_vs_focus, enc = t.enc_model_into_focus;
-  $('score-text').innerHTML = `Out-of-sample, ${mlabel(d.window[0])} to ${mlabel(d.window[1])}. The Focus median misses by <b>${f.mae.toFixed(3)}</b> p.p. on average; the model by <b>${m.mae.toFixed(3)}</b>. A Diebold-Mariano test rejects equal accuracy (p = ${dm.p < 0.001 ? '<0.001' : dm.p.toFixed(3)}). The encompassing test asks a sharper question: <i>does the model add anything to Focus?</i> The best blend puts λ = ${enc.lambda.toFixed(2)} on the model, not significantly different from zero (p = ${enc.p.toFixed(2)}). Everything the model knows, the consensus already priced in.`;
+  $('score-text').innerHTML = `Out-of-sample, ${mlabel(d.window[0])} to ${mlabel(d.window[1])}. The Focus median misses by <b>${f.mae.toFixed(3)}</b> p.p. on average; the model by <b>${m.mae.toFixed(3)}</b>. A Diebold-Mariano test rejects equal accuracy (p = ${dm.p < 0.001 ? '<0.001' : dm.p.toFixed(3)}). The encompassing test asks a sharper question: <i>does the model add anything to Focus?</i> The best blend puts λ = ${enc.lambda.toFixed(2)} on the model, not significantly different from zero (p = ${enc.p.toFixed(2)}). Almost everything the model knows, the consensus already priced in. Blending the two with a weight learned only from past months (currently ${Math.round(t.blend_weight * 100)}% on the model) edges Focus by a hair, which is not statistically significant (p = ${t.dm_blend_vs_focus.p.toFixed(2)}). That matches the literature: combinations are the realistic win.`;
   const best = k => Math.min(...d.table.map(r => k === 'hit_10bp' ? -r[k] : Math.abs(r[k])));
   const isBest = (r, k) => (k === 'hit_10bp' ? -r[k] : Math.abs(r[k])) === best(k);
   $('score-table').innerHTML = `<thead><tr><th>Forecast</th><th>MAE</th><th>RMSE</th><th>Bias</th><th>Within 0.10 p.p.</th></tr></thead><tbody>` +
@@ -124,17 +129,17 @@ function render(d) {
   }));
   const a0 = ab[0].mae, a1 = ab[1].mae;
   $('findings').innerHTML = `
-    <li><b>The IPCA-15 does most of the work.</b> Seasonality and past inflation alone miss by ${a0.toFixed(2)} p.p. Adding IBGE's mid-month preview cuts that to ${a1.toFixed(2)}. FGV's IPC-M, the exchange rate, Brent and tariff flags shave off only a little more.</li>
-    <li><b>Fuel is the blind spot.</b> Transport, mostly gasoline, is the largest source of error. Big misses line up with Petrobras repricings and the 2022 fuel-tax cut: news economists hear the same day, and public data shows only weeks later.</li>
+    <li><b>The IPCA-15 does most of the work.</b> Seasonality and past inflation alone miss by ${a0.toFixed(2)} p.p. Adding IBGE's mid-month preview cuts that to ${a1.toFixed(2)}. FGV's IPC-M, FX, Brent, tariff flags and ANP pump prices take it to ${ab[ab.length - 1].mae.toFixed(3)}.</li>
+    <li><b>Fuel was the blind spot.</b> Transport, mostly gasoline, is still the largest source of error. Adding ANP's weekly pump-price survey cut its share from ${(0.0835).toFixed(3)} to ${gs.find(r => r.key === 'transport').contrib_mae.toFixed(3)} p.p. What remains lines up with Petrobras repricings late in the month: economists hear them the day they happen, while the survey lags about a week.</li>
     <li><b>Ranking matters less than you'd think.</b> The Top 5 forecasters are not significantly better than the full median (DM p = ${t.dm_top5_vs_focus.p.toFixed(2)}). The consensus is hard to beat because it pools everyone's private calls.</li>`;
 
   // Live record
   const L = d.live_log || [];
-  $('live-table').innerHTML = `<thead><tr><th>Month</th><th>Frozen</th><th>Model</th><th>80% band</th><th>Focus</th><th>Actual</th><th>Closer</th></tr></thead><tbody>` +
+  $('live-table').innerHTML = `<thead><tr><th>Month</th><th>Frozen</th><th>Model</th><th>80% band</th><th>Focus</th><th>Blend</th><th>Actual</th><th>Closer</th></tr></thead><tbody>` +
     L.slice().reverse().map(e => {
       const done = e.actual != null;
       const win = done ? (Math.abs(e.model - e.actual) < Math.abs(e.focus - e.actual) ? 'Model' : Math.abs(e.model - e.actual) > Math.abs(e.focus - e.actual) ? 'Focus' : 'Tie') : '';
-      return `<tr><td>${mlabel(e.month)}</td><td>${e.frozen_at.slice(0, 10)} · v${e.model_version}</td><td>${pp(e.model)}</td><td>${pp(e.band80[0])} to ${pp(e.band80[1])}</td><td>${pp(e.focus)}</td>` +
+      return `<tr><td>${mlabel(e.month)}</td><td>${e.frozen_at.slice(0, 10)} · v${e.model_version}</td><td>${pp(e.model)}</td><td>${pp(e.band80[0])} to ${pp(e.band80[1])}</td><td>${pp(e.focus)}</td><td>${e.blend == null ? '–' : pp(e.blend)}</td>` +
         `<td class="${done ? '' : 'pending'}">${done ? pp(e.actual) : 'awaiting IBGE'}</td><td>${win}</td></tr>`;
     }).join('') + '</tbody>';
 

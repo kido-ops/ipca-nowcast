@@ -10,14 +10,14 @@ import numpy as np
 
 from . import evaluate as ev
 from . import live as live_log
-from .dataset import GROUP_KEYS, build, cutoff, label, shift
+from .dataset import GROUP_KEYS, RELEASES, build, cutoff, label, shift
 from .model import MODEL_VERSION, backtest, nowcast
 from .sources import GROUP_LABELS
 
 OUT = Path(__file__).resolve().parent.parent / "site" / "data.json"
 START = (2016, 1)
-# Experiments that did not beat the shipped model (ridge per group, MAE 0.124).
-# Measured once on Jan 2016 to Oct 2026; not recomputed on every run.
+# Experiments that did not beat the model they were tried on (v1.0: ridge per
+# group without pump prices, MAE 0.124). Measured once on Jan 2016 to Oct 2026.
 TRIED = [
     {"idea": "Gradient boosting per group instead of ridge", "mae": "0.189",
      "verdict": "Worse. About 100 training months is too few for trees."},
@@ -32,8 +32,31 @@ ABLATION = [
     ("History only", ["history"]),
     ("+ IPCA-15", ["history", "ipca15"]),
     ("+ IPC-M", ["history", "ipca15", "ipcm"]),
-    ("+ FX, Brent, tariff flags", None),
+    ("+ FX, Brent, tariff flags", ["history", "ipca15", "ipcm", "markets"]),
+    ("+ ANP pump prices", None),
 ]
+
+
+BLEND_MIN = 24  # months of track record before the blend weight is estimated
+
+
+def blend(model, focus, actual):
+    """Focus + w * (model - Focus), w fit by least squares on past months only, clipped to [0, 1].
+
+    Returns the blended forecasts and the weights; also the weight for the next
+    month, estimated on everything (the last element of the weights array).
+    """
+    out, ws = [], []
+    for i in range(len(focus) + 1):
+        if i < BLEND_MIN:
+            w = 0.0
+        else:
+            d, y = model[:i] - focus[:i], actual[:i] - focus[:i]
+            w = float(np.clip(d @ y / (d @ d), 0, 1))
+        ws.append(w)
+        if i < len(focus):
+            out.append(focus[i] + w * (model[i] - focus[i]))
+    return np.array(out), np.array(ws)
 
 
 def r4(x):
@@ -50,11 +73,14 @@ def run() -> dict:
         "Focus Top 5": np.array([r["focus_top5"] for r in rows]),
         "IPCA-15 as-is": np.array([r["ipca15"] for r in rows]),
     }
+    fc["Focus + model blend"] = blend(fc["Model"], fc["Focus (median)"], a)[0]
     table = [{"name": k, **{m: r4(v) for m, v in ev.metrics(f, a).items()}} for k, f in fc.items()]
 
     e_model, e_focus = fc["Model"] - a, fc["Focus (median)"] - a
     tests = {
         "dm_model_vs_focus": ev.diebold_mariano(e_model, e_focus),
+        "dm_blend_vs_focus": ev.diebold_mariano(fc["Focus + model blend"][BLEND_MIN:] - a[BLEND_MIN:], e_focus[BLEND_MIN:], "sq"),
+        "blend_weight": float(blend(fc["Model"], fc["Focus (median)"], a)[1][-1]),
         "dm_top5_vs_focus": ev.diebold_mariano(fc["Focus Top 5"] - a, e_focus),
         "enc_model_into_focus": ev.encompassing(a, fc["Focus (median)"], fc["Model"]),
         "enc_focus_into_model": ev.encompassing(a, fc["Model"], fc["Focus (median)"]),
@@ -124,6 +150,10 @@ def run() -> dict:
             "focus": r4(p.focus["all"].get(target)),
             "focus_latest": {"date": fl[0].isoformat(), "median": r4(fl[1])} if fl else None,
             "focus_top5": r4(p.focus["top5"].get(target)),
+            "blend": r4(p.focus["all"][target] + tests["blend_weight"] * (live["headline"]["ridge"] - p.focus["all"][target]))
+            if p.focus["all"].get(target) is not None
+            else None,
+            "release": RELEASES[target].isoformat() if target in RELEASES else None,
             "ipca15": r4(p.ipca15["headline"].get(target)),
             "ipcm": r4(p.ipcm.get(target)),
             "groups": [
@@ -147,8 +177,9 @@ def run() -> dict:
             "focus": r4(r["focus"]),
             "top5": r4(r["focus_top5"]),
             "ipca15": r4(r["ipca15"]),
+            "blend": r4(fc["Focus + model blend"][i]),
         }
-        for r in rows
+        for i, r in enumerate(rows)
     ]
 
     log = live_log.update(nxt, {label(m): p.ipca["headline"][m] for m in p.months}, MODEL_VERSION)

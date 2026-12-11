@@ -147,6 +147,39 @@ def fetch_brent() -> None:
     _save("brent.json", rows)
 
 
+ANP_WEEKLY = (
+    "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/"
+    "precos-revenda-e-de-distribuicao-combustiveis/shlp/semanal/semanal-brasil-desde-2013.xlsx"
+)
+ANP_PRODUCTS = {"GASOLINA COMUM": "gasoline", "ETANOL HIDRATADO": "ethanol", "OLEO DIESEL": "diesel", "GLP": "lpg"}
+
+
+def fetch_anp() -> None:
+    """ANP weekly national average pump prices since 2013 (plain GET of a public file)."""
+    import openpyxl  # only needed here
+
+    content = _get(ANP_WEEKLY).content
+    ws = openpyxl.load_workbook(io.BytesIO(content), read_only=True).worksheets[0]
+    rows = []
+    for r in ws.iter_rows(min_row=19, values_only=True):
+        product = ANP_PRODUCTS.get(r[2] or "")
+        if product and isinstance(r[5], (int, float)):
+            rows.append([r[0].date().isoformat(), r[1].date().isoformat(), product, float(r[5])])
+    _save("anp_weekly.json", rows)
+
+
+def fetch_calendar() -> None:
+    """IBGE release dates for IPCA (product 9256), Jan 2017 onward, incl. upcoming ones."""
+    items = _get("https://servicodados.ibge.gov.br/api/v3/calendario/9256", {"qtd": 500}).json()["items"]
+    rows = []
+    for it in items:
+        if it["ano_referencia_inicio"] and it["mes_referencia_inicio"]:
+            d, t = it["data_divulgacao"].split()
+            dd, mm, yy = d.split("/")
+            rows.append([f"{it['ano_referencia_inicio']}-{it['mes_referencia_inicio']:02d}", f"{yy}-{mm}-{dd}"])
+    _save("calendar.json", sorted(rows))
+
+
 def fetch_tariff_flags() -> None:
     """ANEEL tariff flag per month (extra R$/MWh on every power bill)."""
     url = (
@@ -171,6 +204,8 @@ def fetch_all() -> None:
         # released in the last days of m, i.e. before the IPCA.
         ("IPC-M (FGV via BCB)", lambda: fetch_sgs(7453, "ipcm.json")),
         ("Brent (FRED)", fetch_brent),
+        ("Pump prices (ANP)", fetch_anp),
+        ("Release calendar (IBGE)", fetch_calendar),
         ("Tariff flags (ANEEL)", fetch_tariff_flags),
     ]
     for label, fn in steps:

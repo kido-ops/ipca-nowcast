@@ -71,7 +71,7 @@
   <div class="cols">
     <div>
       <h3>Model</h3>
-      <p>One ridge regression per IPCA group (food, housing, transport and six more), refit every month on an expanding window that only contains what was public at the cutoff. Group nowcasts are aggregated with IBGE's own weights, rolled forward from the previous month exactly as IBGE does. The 80% band is split-conformal: the 80th percentile of the last 60 out-of-sample errors.</p>
+      <p>One ridge regression per IPCA group (food, housing, transport and six more), refit every month on an expanding window that only contains what was public at the cutoff. Group nowcasts are aggregated with IBGE's own weights, rolled forward from the previous month exactly as IBGE does. The 80% band is split-conformal: the 80th percentile of the last 60 out-of-sample errors. The blend is Focus plus a weight times (model − Focus), the weight fit by least squares on past months only.</p>
       <h3>Tests</h3>
       <p>Diebold-Mariano for equal accuracy and a Fair-Shiller encompassing regression, both with Newey-West standard errors. The test suite also checks there is no look-ahead: corrupting month m's IPCA must not move any feature for month m.</p>
     </div>
@@ -81,11 +81,25 @@
         <li><b>IBGE SIDRA</b>: IPCA and IPCA-15 by group, with weights</li>
         <li><b>Banco Central, Olinda</b>: Focus survey, daily median and Top 5</li>
         <li><b>Banco Central, SGS</b>: USD/BRL, FGV IPC-M</li>
+        <li><b>ANP</b>: weekly national pump prices (gasoline, ethanol, diesel, LPG), each week used only 6 days after it ends</li>
+        <li><b>IBGE calendar</b>: IPCA release dates, so the cutoff is never on or after a release</li>
         <li><b>FRED</b>: Brent crude</li>
         <li><b>ANEEL</b>: electricity tariff flags</li>
       </ul>
       <h3>What it can't see</h3>
-      <p>Pump prices. ANP's weekly survey files refuse automated downloads, so fuel enters only through Brent in reais. That is the single biggest gap (see transport above). Economists also hear Petrobras price announcements the day they happen.</p>
+      <p>Same-day news. Petrobras repricings, tax changes and regulated-price decisions reach economists the day they are announced; the ANP survey shows them about a week later. FGV's weekly IPC-S has no keyless feed, and IPC-Fipe's weekly readings stopped being published to the Banco Central's API in 2025.</p>
+      <h3>Further reading</h3>
+      <ul class="src">
+        <li><a href="https://www.econ.puc-rio.br/mgarcia/170424realtimeinflationforecasting.pdf">Garcia, Medeiros &amp; Vasconcelos (2017)</a>, <i>IJF</i>: real-time IPCA forecasting with shrinkage; combining with Focus beats either alone.</li>
+        <li><a href="https://arxiv.org/abs/2308.11173">Boaretto &amp; Medeiros (2023)</a>: disaggregated IPCA with machine learning; bottom-up roughly matches Focus.</li>
+        <li><a href="https://econpapers.repec.org/RePEc:taf:applec:v:48:y:2016:i:50:p:4846-4860">Carlos &amp; Marçal (2016)</a>, <i>Applied Economics</i>: disaggregated models beat aggregate ones for IPCA.</li>
+        <li><a href="https://www.bcb.gov.br/content/ri/relatorioinflacao/202512/rpm202512b6p.pdf">Banco Central, Monetary Policy Report (Dec 2025)</a>: box on machine-learning forecasts of monthly IPCA.</li>
+        <li><a href="https://www.bcb.gov.br/pec/wps/ingl/wps464.pdf">Gaglianone (2017), BCB WP 464</a>: survey of studies on Brazilian inflation expectations.</li>
+        <li><a href="https://www.bcb.gov.br/pec/wps/ingl/wps436.pdf">BCB WP 436 (2016)</a>: combining individual Focus forecasters.</li>
+        <li><a href="https://link.springer.com/article/10.1007/s00181-025-02850-w"><i>Empirical Economics</i> (2025)</a>: short-horizon Focus forecasts fail some rationality tests.</li>
+      </ul>
+      <h3>Related tools</h3>
+      <p><a href="https://github.com/wilsonfreitas/python-bcb">python-bcb</a> and <a href="https://github.com/wilsonfreitas/rbcb">rbcb</a> wrap the same Banco Central APIs; <a href="https://github.com/rpradosiqueira/sidrar">sidrar</a> wraps SIDRA. This project calls the APIs directly to keep dependencies to numpy, scikit-learn, requests and openpyxl.</p>
     </div>
   </div>
 </section>

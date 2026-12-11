@@ -35,11 +35,12 @@ jobs:
       - name: Commit if the numbers changed
         run: |
           # data.json carries a timestamp; only commit when something else moved.
-          if git diff --quiet -I '"generated"' -- site/data.json site/live_log.json && [ -z "$(git status --porcelain site/live_log.json)" ]; then
+          # ANP is cached in git because it may refuse cloud IPs; a fresh copy is committed when the fetch works.
+          if git diff --quiet -I '"generated"' -- site/data.json site/live_log.json data/raw/anp_weekly.json && [ -z "$(git status --porcelain site/live_log.json)" ]; then
             echo "No change."; exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/data.json site/live_log.json
+          git add site/data.json site/live_log.json data/raw/anp_weekly.json
           git commit -m "data: refresh nowcast ($(jq -r .last_ipca site/data.json) published, next $(jq -r .next.month site/data.json))"
           git push

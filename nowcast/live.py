@@ -15,7 +15,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 LOG = Path(__file__).resolve().parent.parent / "site" / "live_log.json"
-FROZEN = ("month", "frozen_at", "cutoff", "model_version", "model", "band80", "focus", "focus_top5")
+FROZEN = ("month", "frozen_at", "cutoff", "model_version", "model", "band80", "focus", "focus_top5", "blend")
 
 
 def load() -> list[dict]:
@@ -44,6 +44,7 @@ def update(nxt: dict | None, actuals: dict[str, float], model_version: str, toda
                 "band80": nxt["band80"],
                 "focus": nxt["focus"],
                 "focus_top5": nxt["focus_top5"],
+                "blend": nxt.get("blend"),
                 "actual": None,
             }
         )

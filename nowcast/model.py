@@ -16,7 +16,7 @@ from sklearn.preprocessing import StandardScaler
 from .dataset import GROUP_KEYS, Panel, features, shift
 
 # Bump whenever features or the estimator change; recorded in the live log.
-MODEL_VERSION = "1.0"
+MODEL_VERSION = "1.1"  # 1.1: ANP pump prices in transport and housing
 MIN_TRAIN = 36  # months of history before the first scored nowcast
 warnings.filterwarnings("ignore", category=UserWarning)
 
@@ -27,18 +27,26 @@ BLOCKS = {
     "ipca15": ["ipca15", "ipca15_lag", "head15"],
     "ipcm": ["ipcm", "ipcm_lag"],
     "markets": ["fx", "brent", "flag", "flag_lag"],
+    "pump": "pump_",  # prefix: ANP pump prices, only in transport and housing
 }
 
 
+def _cols(x: dict, use) -> list:
+    keep = []
+    for b in use:
+        spec = BLOCKS[b]
+        keep += [k for k in x if k.startswith(spec)] if isinstance(spec, str) else spec
+    return keep
+
+
 def _design(p: Panel, g: str, months, use=None) -> tuple[list, np.ndarray, np.ndarray]:
-    cols = None if use is None else [c for b in use for c in BLOCKS[b]]
     keep, X, y = [], [], []
     for m in months:
         x = features(p, g, m)
         if x is None:
             continue
         keep.append(m)
-        X.append([x[c] for c in cols] if cols else list(x.values()))
+        X.append([x[c] for c in _cols(x, use)] if use else list(x.values()))
         y.append(p.ipca[g].get(m, np.nan))
     return keep, np.nan_to_num(np.array(X, float)), np.array(y, float)
 
