@@ -79,3 +79,20 @@ def test_encompassing_recovers_lambda():
 def test_conformal_interval_quantile():
     r = np.arange(1, 101) / 100
     assert ev.conformal_interval(r, 0.8) == pytest.approx(0.81)
+
+
+def test_live_log_freezes_once_and_only_fills_actual(tmp_path, monkeypatch):
+    from nowcast import live
+
+    monkeypatch.setattr(live, "LOG", tmp_path / "log.json")
+    nxt = {"month": "2026-11", "cutoff": "2026-12-05", "model": 0.34, "band80": [0.16, 0.52], "focus": 0.36, "focus_top5": 0.41}
+    # Before the cutoff nothing is frozen.
+    assert live.update(nxt, {}, "1.0", date(2026, 12, 4)) == []
+    log = live.update(nxt, {}, "1.0", date(2026, 12, 6))
+    assert len(log) == 1 and log[0]["actual"] is None
+    # A later run with a different nowcast must not overwrite the frozen one.
+    log = live.update({**nxt, "model": 0.99}, {"2026-11": 0.30}, "1.1", date(2026, 12, 11))
+    assert log[0]["model"] == 0.34 and log[0]["model_version"] == "1.0" and log[0]["actual"] == 0.30
+    # A month already published is never frozen after the fact.
+    late = {**nxt, "month": "2026-10", "cutoff": "2026-11-05"}
+    assert len(live.update(late, {"2026-10": 0.14, "2026-11": 0.30}, "1.0", date(2026, 12, 11))) == 1

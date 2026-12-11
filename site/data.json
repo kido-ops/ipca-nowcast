@@ -1,5 +1,22 @@
 {
- "generated": "2026-12-10T05:31Z",
+ "model_version": "1.0",
+ "live_log": [
+  {
+   "month": "2026-11",
+   "frozen_at": "2026-12-11T01:36Z",
+   "cutoff": "2026-12-05",
+   "model_version": "1.0",
+   "model": 0.3393,
+   "band80": [
+    0.1608,
+    0.5177
+   ],
+   "focus": 0.36,
+   "focus_top5": 0.41,
+   "actual": null
+  }
+ ],
+ "generated": "2026-12-11T01:36Z",
  "last_ipca": "2026-10",
  "window": [
   "2016-01",

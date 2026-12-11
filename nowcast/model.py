@@ -15,6 +15,8 @@ from sklearn.preprocessing import StandardScaler
 
 from .dataset import GROUP_KEYS, Panel, features, shift
 
+# Bump whenever features or the estimator change; recorded in the live log.
+MODEL_VERSION = "1.0"
 MIN_TRAIN = 36  # months of history before the first scored nowcast
 warnings.filterwarnings("ignore", category=UserWarning)
 

@@ -9,8 +9,9 @@ from pathlib import Path
 import numpy as np
 
 from . import evaluate as ev
+from . import live as live_log
 from .dataset import GROUP_KEYS, build, cutoff, label, shift
-from .model import backtest, nowcast
+from .model import MODEL_VERSION, backtest, nowcast
 from .sources import GROUP_LABELS
 
 OUT = Path(__file__).resolve().parent.parent / "site" / "data.json"
@@ -108,7 +109,11 @@ def run() -> dict:
         for r in rows
     ]
 
+    log = live_log.update(nxt, {label(m): p.ipca["headline"][m] for m in p.months}, MODEL_VERSION)
+
     data = {
+        "model_version": MODEL_VERSION,
+        "live_log": log,
         "generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
         "last_ipca": label(p.months[-1]),
         "window": [label(rows[0]["month"]), label(rows[-1]["month"])],
