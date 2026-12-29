@@ -16,7 +16,7 @@
    "actual": 0.36
   }
  ],
- "generated": "2026-12-24T20:49Z",
+ "generated": "2026-12-29T00:17Z",
  "last_ipca": "2026-11",
  "window": [
   "2016-01",
@@ -222,18 +222,18 @@
  "next": {
   "month": "2026-12",
   "cutoff": "2027-01-05",
-  "model": 0.5677,
+  "model": 0.5678,
   "band80": [
    0.4001,
    0.7354
   ],
-  "focus": 0.7,
+  "focus": 0.71,
   "focus_latest": {
-   "date": "2026-12-18",
-   "median": 0.7
+   "date": "2026-12-24",
+   "median": 0.71
   },
   "focus_top5": 0.8,
-  "blend": 0.6852,
+  "blend": 0.6941,
   "release": "2027-01-12",
   "ipca15": 0.67,
   "ipcm": null,
@@ -242,7 +242,7 @@
     "key": "food",
     "label": "Food & beverages",
     "weight": 21.9915,
-    "pred": 0.9577,
+    "pred": 0.9578,
     "ipca15": 1.34,
     "contrib": 0.2106
    },
@@ -250,15 +250,15 @@
     "key": "housing",
     "label": "Housing",
     "weight": 15.378,
-    "pred": 0.2033,
+    "pred": 0.203,
     "ipca15": 0.65,
-    "contrib": 0.0313
+    "contrib": 0.0312
    },
    {
     "key": "household",
     "label": "Household articles",
     "weight": 3.4418,
-    "pred": 0.2643,
+    "pred": 0.2644,
     "ipca15": -0.35,
     "contrib": 0.0091
    },
@@ -266,7 +266,7 @@
     "key": "apparel",
     "label": "Apparel",
     "weight": 4.6024,
-    "pred": 1.1483,
+    "pred": 1.1482,
     "ipca15": 0.69,
     "contrib": 0.0528
    },
@@ -274,7 +274,7 @@
     "key": "transport",
     "label": "Transport",
     "weight": 19.8836,
-    "pred": 0.6044,
+    "pred": 0.6045,
     "ipca15": 0.78,
     "contrib": 0.1202
    },
@@ -282,7 +282,7 @@
     "key": "health",
     "label": "Health & personal care",
     "weight": 13.6375,
-    "pred": 0.5879,
+    "pred": 0.5881,
     "ipca15": 0.3,
     "contrib": 0.0802
    },
@@ -290,15 +290,15 @@
     "key": "personal",
     "label": "Personal expenses",
     "weight": 10.3993,
-    "pred": 0.3775,
+    "pred": 0.3774,
     "ipca15": 0.47,
-    "contrib": 0.0393
+    "contrib": 0.0392
    },
    {
     "key": "education",
     "label": "Education",
     "weight": 6.1336,
-    "pred": 0.1221,
+    "pred": 0.122,
     "ipca15": 0.01,
     "contrib": 0.0075
    },
@@ -306,7 +306,7 @@
     "key": "communication",
     "label": "Communication",
     "weight": 4.5362,
-    "pred": 0.3717,
+    "pred": 0.3716,
     "ipca15": 0.15,
     "contrib": 0.0169
    }
